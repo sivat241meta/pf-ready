@@ -17,14 +17,22 @@ export const CLOUD_MODEL = 'gemini-3.5-flash-lite'
 
 // ---------- Extraction (ON DEVICE ONLY — documents never go to the cloud)
 
-const FIELD_KEYS = ['name', 'dob', 'gender', 'idNumber', 'fatherName', 'accountHolder', 'ifsc', 'accountLast4', 'uan', 'aadhaarLast4', 'bankLast4', 'bankIfsc'] as const
+export const KIND_FIELDS: Record<DocKind, (keyof DocFields)[]> = {
+  aadhaar: ['name', 'dob', 'gender', 'idNumber'],
+  pan: ['name', 'fatherName', 'dob', 'idNumber'],
+  bank: ['accountHolder', 'ifsc', 'accountLast4'],
+  uan: ['name', 'dob', 'gender', 'uan', 'aadhaarLast4', 'bankLast4', 'bankIfsc'],
+}
 
-/** JSON schema for Chrome's Prompt API responseConstraint. */
-export const EXTRACT_JSON_SCHEMA = {
-  type: 'object',
-  properties: Object.fromEntries(FIELD_KEYS.map((k) => [k, { type: 'string' }])),
-  required: [...FIELD_KEYS],
-  additionalProperties: false,
+/** JSON schema for Chrome's Prompt API responseConstraint — one per document type. */
+export function extractSchema(kind: DocKind) {
+  const keys = KIND_FIELDS[kind]
+  return {
+    type: 'object',
+    properties: Object.fromEntries(keys.map((k) => [k, { type: 'string' }])),
+    required: [...keys],
+    additionalProperties: false,
+  }
 }
 
 export const EXTRACT_PROMPT: Record<DocKind, string> = {
@@ -39,22 +47,27 @@ export const EXTRACT_PROMPT: Record<DocKind, string> = {
 }
 
 export interface Models {
-  extract: GenerativeModel
+  extract: Record<DocKind, GenerativeModel>
   summary: GenerativeModel
   translate: GenerativeModel
 }
 
 export function createModels(ai: AI, cloudModel: string = CLOUD_MODEL): Models {
-  const extract = getGenerativeModel(ai, {
-    mode: InferenceMode.ONLY_ON_DEVICE,
-    onDeviceParams: {
-      createOptions: {
-        expectedInputs: [{ type: 'image' }, { type: 'text', languages: ['en'] }],
-        expectedOutputs: [{ type: 'text', languages: ['en'] }],
-      },
-      promptOptions: { responseConstraint: EXTRACT_JSON_SCHEMA },
-    },
-  })
+  const extract = Object.fromEntries(
+    (Object.keys(KIND_FIELDS) as DocKind[]).map((kind) => [
+      kind,
+      getGenerativeModel(ai, {
+        mode: InferenceMode.ONLY_ON_DEVICE,
+        onDeviceParams: {
+          createOptions: {
+            expectedInputs: [{ type: 'image' }, { type: 'text', languages: ['en'] }],
+            expectedOutputs: [{ type: 'text', languages: ['en'] }],
+          },
+          promptOptions: { responseConstraint: extractSchema(kind) },
+        },
+      }),
+    ]),
+  ) as Record<DocKind, GenerativeModel>
   // English summary: on device when possible (works offline), cloud otherwise.
   const summary = getGenerativeModel(ai, {
     mode: InferenceMode.PREFER_ON_DEVICE,
@@ -111,13 +124,7 @@ export function parseFields(raw: string, kind: DocKind): DocFields {
     return typeof v === 'string' && v.trim() ? v.trim() : undefined
   }
   const f: DocFields = {}
-  const allowed: Record<DocKind, (keyof DocFields)[]> = {
-    aadhaar: ['name', 'dob', 'gender', 'idNumber'],
-    pan: ['name', 'fatherName', 'dob', 'idNumber'],
-    bank: ['accountHolder', 'ifsc', 'accountLast4'],
-    uan: ['name', 'dob', 'gender', 'uan', 'aadhaarLast4', 'bankLast4', 'bankIfsc'],
-  }
-  for (const k of allowed[kind]) {
+  for (const k of KIND_FIELDS[kind]) {
     const v = s(k)
     if (v === undefined) continue
     if (k === 'dob') f.dob = toIsoDate(v)
@@ -133,7 +140,20 @@ export function toSource(s: InferenceSource | undefined, fallback: Source): Sour
   return s === 'on_device' ? 'on_device' : s === 'in_cloud' ? 'in_cloud' : fallback
 }
 
-export async function extractDoc(
+// The on-device model handles one prompt at a time; concurrent prompts destroy the session.
+let deviceQueue: Promise<unknown> = Promise.resolve()
+
+export function extractDoc(
+  models: Models | null,
+  kind: DocKind,
+  image: { mimeType: string; base64: string },
+): Promise<{ fields: DocFields; source: Source; ms: number }> {
+  const run = deviceQueue.then(() => extractDocNow(models, kind, image))
+  deviceQueue = run.catch(() => undefined)
+  return run
+}
+
+async function extractDocNow(
   models: Models | null,
   kind: DocKind,
   image: { mimeType: string; base64: string },
@@ -145,7 +165,7 @@ export async function extractDoc(
       { type: 'text', text: EXTRACT_PROMPT[kind] },
       { type: 'inlineData', inlineData: { mimeType: image.mimeType, data: image.base64 } },
     ]
-    const res = await models.extract.generateContent(parts)
+    const res = await models.extract[kind].generateContent(parts)
     const ms = Math.round(performance.now() - t0)
     const source = toSource(res.response.inferenceSource, 'on_device')
     if (source !== 'on_device') throw new Error('Refusing non-device extraction')
@@ -226,6 +246,17 @@ export async function translateSteps(
     logStep({ step: `Fix plan in ${lang === 'ta' ? 'Tamil' : 'Hindi'}`, source: 'code', ms: 0, sentToCloud: 0, note: 'Cloud unavailable — showing English' })
     return null
   }
+}
+
+/** Load the on-device model before the first document (first load can take ~20 s). */
+let warm: Promise<void> | null = null
+export function warmUpDevice(models: Models | null, onProgress?: (p: number) => void): Promise<void> {
+  if (!models) return Promise.resolve()
+  warm ??= models.extract.aadhaar.initializeDeviceModel(onProgress).catch((e) => {
+    warm = null
+    console.warn('[pf-ready] device warm-up failed', e)
+  })
+  return warm
 }
 
 // ---------- Device model status (Chrome Prompt API)

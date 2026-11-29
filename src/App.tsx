@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createModels, extractDoc, nanoStatus, summarize, translateSteps, type Models, type NanoStatus } from './lib/ai'
+import { createModels, extractDoc, nanoStatus, summarize, translateSteps, warmUpDevice, type Models, type NanoStatus } from './lib/ai'
 import { initFirebase, logCheck } from './lib/firebase'
 import { FIX_EN, type FixStep, type Lang } from './lib/fixplan'
 import { toJpeg } from './lib/image'
@@ -19,7 +19,12 @@ const KINDS: DocKind[] = ['aadhaar', 'pan', 'bank', 'uan']
 export default function App() {
   const [stage, setStage] = useState<Stage>('start')
   const [models, setModels] = useState<Models | null>(null)
-  const [nano, setNano] = useState<NanoStatus>('unsupported')
+  const [nano, setNanoState] = useState<NanoStatus>('unsupported')
+  const nanoRef = useRef<NanoStatus>('unsupported')
+  const setNano = (n: NanoStatus) => {
+    nanoRef.current = n
+    setNanoState(n)
+  }
   const [progress, setProgress] = useState<number | null>(null)
   const [rulesVersion, setRulesVersion] = useState('2026-11-30')
   const [online, setOnline] = useState(navigator.onLine)
@@ -60,17 +65,16 @@ export default function App() {
     resetReceipt()
     started.current = performance.now()
     setStage('docs')
-    // Must follow a user gesture: may trigger the one-time Gemini Nano download.
-    if (models && (nano === 'downloadable' || nano === 'downloading')) {
-      setProgress(0)
-      try {
-        await models.extract.initializeDeviceModel((p) => setProgress(p))
-      } catch (e) {
-        console.warn('[pf-ready] device model init failed', e)
-      }
-      setProgress(null)
-      setNano(await nanoStatus())
-    }
+    // Must follow a user gesture: may trigger the one-time Gemini Nano download, or load it into memory.
+    await prepareDevice()
+  }
+
+  async function prepareDevice() {
+    if (!models || nanoRef.current === 'unavailable' || nanoRef.current === 'unsupported') return
+    setProgress(0)
+    await warmUpDevice(models, (p) => setProgress(p))
+    setProgress(null)
+    setNano(await nanoStatus())
   }
 
   async function readImage(kind: DocKind, blob: Blob) {
@@ -79,7 +83,7 @@ export default function App() {
       if (!blob.type.startsWith('image/')) throw new Error('not an image')
       const img = await toJpeg(blob)
       setPreviews((p) => ({ ...p, [kind]: img.previewUrl }))
-      const r = await extractDoc(nano === 'available' ? models : null, kind, img)
+      const r = await extractDoc(nanoRef.current === 'available' ? models : null, kind, img)
       setDocs((d) => ({ ...d, [kind]: { kind, fields: { ...d[kind]?.fields, ...r.fields }, source: r.source, ms: r.ms } }))
       return r
     } catch (e) {
@@ -98,20 +102,19 @@ export default function App() {
     setDocs({})
     setPreviews({})
     setStage('docs')
-    await Promise.all(
-      KINDS.map(async (k) => {
-        try {
-          const blob = await fetch(specimenUrl(p.id, k)).then((r) => (r.ok ? r.blob() : Promise.reject(new Error('no specimen'))))
-          const r = await readImage(k, blob)
-          if (r.source === 'manual') {
-            // No on-device model in this browser: fill the specimen values so the rest of the demo still works.
-            setDocs((d) => ({ ...d, [k]: { kind: k, fields: p.fields[k], source: 'manual', ms: 0 } }))
-          }
-        } catch {
+    await prepareDevice()
+    for (const k of KINDS) {
+      try {
+        const blob = await fetch(specimenUrl(p.id, k)).then((r) => (r.ok ? r.blob() : Promise.reject(new Error('no specimen'))))
+        const r = await readImage(k, blob)
+        if (r.source === 'manual') {
+          // No on-device model in this browser: fill the specimen values so the rest of the demo still works.
           setDocs((d) => ({ ...d, [k]: { kind: k, fields: p.fields[k], source: 'manual', ms: 0 } }))
         }
-      }),
-    )
+      } catch {
+        setDocs((d) => ({ ...d, [k]: { kind: k, fields: p.fields[k], source: 'manual', ms: 0 } }))
+      }
+    }
   }
 
   async function runCheck() {
@@ -268,7 +271,9 @@ function NanoPill({ status, progress, hasFirebase, online }: { status: NanoStatu
   const ready = status === 'available' && hasFirebase
   const text =
     progress !== null
-      ? `Downloading Gemini Nano ${Math.round(progress * 100)}%`
+      ? status === 'available'
+        ? 'Loading on-device AI…'
+        : `Downloading Gemini Nano ${Math.round(progress * 100)}%`
       : ready
         ? 'On-device AI ready'
         : status === 'downloadable' || status === 'downloading'
