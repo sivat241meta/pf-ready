@@ -1,0 +1,23 @@
+rules_version = '2';
+// PF Ready stores ONLY anonymous counts: which issue codes were found and where
+// each step ran. No names, numbers, dates or documents. These rules enforce that.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /checks/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['issues', 'onDeviceSteps', 'cloudSteps', 'manualSteps', 'durationMs', 'piiFieldsToCloud', 'at'])
+        && request.resource.data.piiFieldsToCloud == 0
+        && request.resource.data.issues is list
+        && request.resource.data.issues.size() <= 20
+        && request.resource.data.onDeviceSteps is int
+        && request.resource.data.cloudSteps is int
+        && request.resource.data.manualSteps is int
+        && request.resource.data.durationMs is int
+        && request.resource.data.at == request.time;
+      allow read, update, delete: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

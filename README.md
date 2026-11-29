@@ -1,0 +1,76 @@
+# PF Ready: check your PF claim before EPFO rejects it
+
+**Live app:** https://pf-ready.web.app · **Built for:** #BuildHybridAI 2026 (Web / Chrome) · **Licence:** Apache-2.0
+
+About **1 in 5 provident fund claims in India are still rejected** ([Business Today, Jul 2026](https://www.businesstoday.in/personal-finance/news/story/epfos-instant-pf-withdrawal-promise-has-a-catch-one-in-five-claims-still-gets-rejected-541466-2026-07-07)). Most rejections are tiny mismatches between your Aadhaar, PAN, bank and EPFO records, such as:
+
+- a date with the day and month swapped
+- an initial written differently
+- a bank account in a slightly different name
+
+EPFO tells you only *after* the claim fails, and fixing it then takes weeks.
+
+PF Ready finds those mismatches in about 30 seconds, **before** you file. It does this without your documents ever leaving your laptop.
+
+## How it works: one SDK, two places to think
+
+| Step | Where it runs | Why there |
+|---|---|---|
+| Read the photos of Aadhaar, PAN, bank passbook and UAN profile into JSON | **Gemini Nano, on device** (`InferenceMode.ONLY_ON_DEVICE` + `responseConstraint` JSON schema) | These are the most sensitive documents an Indian worker owns. They never go to a server. With no on-device model, the app asks you to type the fields; it does **not** fall back to the cloud. |
+| Compare every field across documents | **Plain TypeScript rules** (`src/lib/rules.ts`) | A claim decision must be exact and explainable. Verhoeff checksum, PAN and IFSC formats, name and date matching: the AI never decides. |
+| Write a short summary of what to do first | **Gemini, on device first** (`PREFER_ON_DEVICE`), cloud if needed | Works offline. Input is only issue codes such as `DOB_DAY_MONTH_SWAP`. |
+| Write the fix plan in **Tamil or Hindi** | **Gemini in the cloud** (`ONLY_IN_CLOUD`, JSON schema) | Gemini Nano on the web has no Tamil or Hindi. The cloud gets **only issue codes plus our own English template text**, never a name, number or date. |
+
+Every step is logged in a **privacy receipt** in the app:
+- where each step ran (on device, code or cloud) and how long it took
+- the exact JSON the cloud received
+- "personal fields sent to cloud: **0**"
+
+A guard (`src/lib/pii.ts`) scans every cloud request for Aadhaar, PAN, phone, account, IFSC, date and email patterns, plus the user's own name words. If it finds one, it blocks the request.
+
+```mermaid
+flowchart LR
+  A[Photos of Aadhaar, PAN,<br/>bank, UAN profile] -->|ONLY_ON_DEVICE| N[Gemini Nano<br/>in Chrome]
+  N -->|fields JSON| R[Rules in code<br/>match grid + score]
+  R -->|issue codes only| G{PII guard}
+  G -->|PREFER_ON_DEVICE| S[Summary]
+  G -->|ONLY_IN_CLOUD| T[Tamil / Hindi<br/>fix plan]
+  R --> F[Firestore: anonymous counts,<br/>rule enforces piiFieldsToCloud == 0]
+  RC[Remote Config:<br/>cloud model, rules version] --> G
+```
+
+### Firebase products used
+- **Firebase AI Logic** (`firebase/ai`): hybrid inference with Gemini Nano on device and Gemini (`gemini-3.5-flash-lite`) in the cloud, through the Gemini Developer API.
+- **App Check** with reCAPTCHA Enterprise (Fraud Defense) protects the Gemini API. A debug token is used on localhost.
+- **Remote Config** holds the cloud model name and the rule-table version, so they can change without a redeploy.
+- **Authentication**: anonymous sign-in, with no account needed.
+- **Cloud Firestore** stores anonymous usage counts only. [`firestore.rules`](firestore.rules) rejects any write that is not counts, or whose `piiFieldsToCloud` is not `0`.
+- **Hosting** serves the live app.
+
+## Try it (judges)
+1. Open **https://pf-ready.web.app** in **desktop Chrome**.
+2. Click **"See a sample"** (or *Try a sample* on the documents screen). There are three fictional people, each with specimen document images in `public/specimens/`:
+   - **Meena:** everything matches.
+   - **Arun:** the day and month of the date of birth are swapped in EPFO.
+   - **Karthik:** initials differ, the bank account is in another name, and the exit date is not marked.
+3. With Gemini Nano available, the specimen images are read on device; you see the "On this laptop" badges. Without it, the sample values are filled in and marked "Typed by you", and the rest of the app works the same.
+4. Click **Check my claim**, then switch the fix plan to **தமிழ்** or **हिन्दी**, then open the **privacy receipt**.
+5. Turn off Wi-Fi and run it again. The checks and the English plan still work, and Tamil and Hindi say they need the cloud.
+
+**To enable Gemini Nano:** Chrome 139+ on desktop with about 22 GB free disk. If it isn't already on, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` and restart. The first check downloads the model; the header shows the progress.
+
+## Run locally
+```bash
+npm install
+cp .env.example .env.local   # fill from your Firebase project's web app config
+npm run dev                  # http://localhost:5173
+npm test                     # 25+ unit tests: rules, PII guard, AI parsing
+```
+
+## What was built during the hackathon
+Everything in this repository was written during the #BuildHybridAI submission period (Nov 2026). No pre-existing project code is reused. The app uses standard open-source libraries (React, Vite, Tailwind, Vitest) and AI coding assistance.
+
+## Limits, honestly
+- Gemini Nano runs only in **desktop** Chrome, and on the web it reads English, Japanese, Spanish, German and French. Indian documents usually have English text alongside the local language; Tamil-only fields are typed by hand.
+- The rules come from public guidance ([docs/sources.md](docs/sources.md)). PF Ready is an independent tool, not affiliated with EPFO, UIDAI or the Income Tax Department. Always confirm on the official portal.
+- All people, numbers and documents in this repository are fictional **SPECIMEN** data.

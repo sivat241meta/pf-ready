@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', 'Noto Sans Tamil', 'Noto Sans Devanagari', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-ink: #0f172a;
+  --color-saffron: #f59e0b;
+  --color-saffron-soft: #fff7e6;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  background: #f6f7fb;
+  color: var(--color-ink);
+}
+
+body {
+  min-height: 100vh;
+}
+
+:lang(ta),
+.lang-ta {
+  font-family: 'Noto Sans Tamil', var(--font-sans);
+  line-height: 1.7;
+}
+:lang(hi),
+.lang-hi {
+  font-family: 'Noto Sans Devanagari', var(--font-sans);
+  line-height: 1.7;
+}
+
+/* Scan sweep over a document while the on-device model reads it */
+@keyframes sweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(400%);
+  }
+}
+.scan-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 28%;
+  background: linear-gradient(180deg, transparent, rgba(79, 70, 229, 0.35), transparent);
+  animation: sweep 1.4s ease-in-out infinite;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise {
+  animation: rise 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-sweep::after,
+  .rise {
+    animation: none;
+  }
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(79, 70, 229, 0.12) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
