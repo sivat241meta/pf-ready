@@ -17,6 +17,8 @@ export const CLOUD_MODEL = 'gemini-3.5-flash-lite'
 
 // ---------- Extraction (ON DEVICE ONLY — documents never go to the cloud)
 
+export const DOC_LABEL: Record<DocKind, string> = { aadhaar: 'Aadhaar', pan: 'PAN', bank: 'bank passbook', uan: 'UAN profile' }
+
 export const KIND_FIELDS: Record<DocKind, (keyof DocFields)[]> = {
   aadhaar: ['name', 'dob', 'gender', 'idNumber'],
   pan: ['name', 'fatherName', 'dob', 'idNumber'],
@@ -169,11 +171,11 @@ async function extractDocNow(
     const ms = Math.round(performance.now() - t0)
     const source = toSource(res.response.inferenceSource, 'on_device')
     if (source !== 'on_device') throw new Error('Refusing non-device extraction')
-    logStep({ step: `Read ${kind}`, source, ms, sentToCloud: 0 })
+    logStep({ step: `Read ${DOC_LABEL[kind]}`, source, ms, sentToCloud: 0 })
     return { fields: parseFields(res.response.text(), kind), source, ms }
   } catch (e) {
     const ms = Math.round(performance.now() - t0)
-    logStep({ step: `Read ${kind}`, source: 'manual', ms, sentToCloud: 0, note: 'On-device AI unavailable — type the fields' })
+    logStep({ step: `Read ${DOC_LABEL[kind]}`, source: 'manual', ms, sentToCloud: 0, note: 'On-device AI unavailable — type the fields' })
     console.warn('[pf-ready] extraction fell back to manual', e)
     return { fields: {}, source: 'manual', ms }
   }
