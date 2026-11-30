@@ -14,7 +14,8 @@ import { Landing } from './components/Landing'
 import { MatchGrid, Verdict } from './components/Results'
 import { ReceiptButton, ReceiptDrawer } from './components/Receipt'
 import { NetSection, ProofCard } from './components/Proof'
-import { ArrowRight, Button, Card, LaptopIcon, LockIcon, Logo, PhoneIcon, PrintIcon, ShareIcon, cx } from './components/ui'
+import { BackToTop, ScrollProgress } from './components/motion'
+import { Button, Card, LaptopIcon, LockIcon, Logo, PhoneIcon, PrintIcon, ShareIcon, cx } from './components/ui'
 
 type Stage = 'start' | 'docs' | 'result'
 const KINDS: DocKind[] = ['aadhaar', 'pan', 'bank', 'uan']
@@ -193,11 +194,14 @@ export default function App() {
             <ReceiptButton onClick={() => setReceiptOpen(true)} />
             {stage === 'start' && (
               <div className="hidden md:block">
-                <Button onClick={begin}>Start free check</Button>
+                <Button onClick={begin} arrow>
+                  Start free check
+                </Button>
               </div>
             )}
           </div>
         </div>
+        <ScrollProgress />
         {progress !== null && (
           <div className="h-0.5 w-full bg-emerald-100">
             <div className="h-full bg-gradient-to-r from-emerald-500 to-blue-500 transition-all" style={{ width: `${Math.max(6, Math.round(progress * 100))}%` }} />
@@ -278,9 +282,8 @@ export default function App() {
                 <span className="text-sm text-zinc-500">
                   <b className="text-zinc-900">{filled}</b>/4 documents
                 </span>
-                <Button onClick={runCheck} disabled={!haveCore || anyBusy} className="flex-1 px-6 py-3.5 text-base shadow-lg shadow-emerald-900/20 sm:flex-none">
+                <Button onClick={runCheck} disabled={!haveCore || anyBusy} arrow={!anyBusy} className="flex-1 px-6 py-3.5 text-base sm:flex-none">
                   {anyBusy ? 'Reading…' : haveCore ? 'Check my claim' : 'Add Aadhaar + UAN'}
-                  <ArrowRight />
                 </Button>
               </div>
             </div>
@@ -346,6 +349,7 @@ export default function App() {
         </div>
       </footer>
 
+      {stage === 'start' && <BackToTop />}
       <ReceiptDrawer open={receiptOpen} onClose={() => setReceiptOpen(false)}>
         <NetSection docs={docs} />
       </ReceiptDrawer>

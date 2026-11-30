@@ -64,6 +64,7 @@ export function Button({
   disabled,
   className,
   type = 'button',
+  arrow,
 }: {
   children: ReactNode
   onClick?: () => void
@@ -71,11 +72,13 @@ export function Button({
   disabled?: boolean
   className?: string
   type?: 'button' | 'submit'
+  /** Show an arrow that slides on hover. */
+  arrow?: boolean
 }) {
   const v = {
-    primary: 'bg-brand text-white hover:bg-brand-dark shadow-sm shadow-emerald-900/20',
-    dark: 'bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm',
-    outline: 'bg-white text-zinc-800 ring-1 ring-inset ring-zinc-300 hover:bg-zinc-50',
+    primary: 'btn-primary btn-shine text-white',
+    dark: 'btn-dark btn-shine text-white',
+    outline: 'bg-white text-emerald-800 ring-[1.5px] ring-inset ring-emerald-600/70 hover:bg-emerald-50 hover:-translate-y-px',
     soft: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
     ghost: 'text-zinc-600 hover:bg-zinc-100',
   }[variant]
@@ -85,13 +88,29 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50',
+        'group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[10px] px-4 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none',
         v,
         className,
       )}
     >
       {children}
+      {arrow && (
+        <svg viewBox="0 0 24 24" className="size-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      )}
     </button>
+  )
+}
+
+/** Round "play" mark used inside dark buttons. */
+export function PlayDot() {
+  return (
+    <span className="flex size-6 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition group-hover:bg-white/25">
+      <svg viewBox="0 0 24 24" className="ml-0.5 size-3 fill-white" aria-hidden>
+        <path d="M7 4v16l13-8z" />
+      </svg>
+    </span>
   )
 }
 

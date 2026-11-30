@@ -277,3 +277,121 @@ body {
     left: 50%;
   }
 }
+
+/* ---- buttons (glossy, glowing, with a light sweep on hover) ---- */
+.btn-primary {
+  background: linear-gradient(180deg, #10b981 0%, #059669 55%, #047857 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 1px 2px rgba(4, 120, 87, 0.35),
+    0 10px 22px -8px rgba(5, 150, 105, 0.65);
+}
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 4px rgba(4, 120, 87, 0.35),
+    0 16px 30px -10px rgba(5, 150, 105, 0.75);
+}
+.btn-dark {
+  background: linear-gradient(180deg, #3f3f46 0%, #18181b 60%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 22px -10px rgba(24, 24, 27, 0.6);
+}
+.btn-dark:hover {
+  transform: translateY(-1px);
+}
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+.btn-shine:hover::after {
+  transform: translateX(120%);
+}
+
+/* ---- hand-drawn underline + marker highlight ---- */
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.swoosh path {
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: draw 1.1s 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+.marker {
+  background: linear-gradient(transparent 62%, rgba(16, 185, 129, 0.18) 62%, rgba(16, 185, 129, 0.18) 92%, transparent 92%);
+  padding: 0 0.08em;
+}
+
+/* ---- orbit ---- */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes spin-rev {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+.orbit {
+  animation: spin 46s linear infinite;
+}
+.orbit-rev {
+  animation: spin-rev 46s linear infinite;
+}
+.orbit-slow {
+  animation: spin 70s linear infinite;
+}
+.orbit-slow-rev {
+  animation: spin-rev 70s linear infinite;
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.float-y {
+  animation: float-y 5s ease-in-out infinite;
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0.15);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.bar-fill {
+  transform-origin: left;
+  animation: bar-fill 2.6s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swoosh path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .orbit,
+  .orbit-rev,
+  .orbit-slow,
+  .orbit-slow-rev,
+  .float-y,
+  .bar-fill,
+  .btn-shine::after {
+    animation: none;
+    transition: none;
+  }
+}

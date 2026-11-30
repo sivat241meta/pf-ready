@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { PERSONAS, personUrl, type Persona } from "../lib/samples";
 import { HeroDemo } from "./HeroDemo";
 import { HybridFlow } from "./HybridFlow";
-import { CountUp, Reveal } from "./motion";
+import { CountUp, Reveal, Swoosh, WordReveal, useScrollFill } from "./motion";
 import {
   ArrowRight,
   BankIcon,
@@ -21,6 +21,9 @@ import {
   UserIcon,
   WifiOffIcon,
   cx,
+  PlayDot,
+  CloudIcon,
+  LogoMark,
 } from "./ui";
 
 const REPO = "https://github.com/sivat241meta/pf-ready";
@@ -39,6 +42,7 @@ export function Landing({
       <Story onBegin={onBegin} />
       <HowItWorks />
       <WhereItRuns />
+      <BuiltOnFirebase />
       <Samples onPersona={onPersona} />
       <Devices />
       <FinalCta onBegin={onBegin} />
@@ -70,7 +74,10 @@ function Hero({
           </span>
           <h1 className="display mt-5 text-[40px] leading-[1.04] text-zinc-900 sm:text-[52px] lg:text-[60px]">
             Check your PF claim before EPFO{" "}
-            <span className="grad-shimmer">rejects&nbsp;it.</span>
+            <span className="relative inline-block">
+              <span className="grad-shimmer">rejects&nbsp;it.</span>
+              <Swoosh />
+            </span>
           </h1>
           <div className="mt-6 flex flex-wrap gap-2">
             <DocChip
@@ -106,20 +113,12 @@ function Hero({
               Your documents never leave your device.
             </b>
           </p>
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Button onClick={onBegin} className="px-6 py-3.5 text-base">
-              Start free check <ArrowRight />
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button onClick={onBegin} arrow className="px-6 py-3.5 text-base">
+              Start free check
             </Button>
-            <Button
-              variant="dark"
-              onClick={onSample}
-              className="px-5 py-3.5 text-base"
-            >
-              <span className="flex size-6 items-center justify-center rounded-full bg-white/15">
-                <svg viewBox="0 0 24 24" className="ml-0.5 size-3 fill-white">
-                  <path d="M7 4v16l13-8z" />
-                </svg>
-              </span>
+            <Button variant="dark" onClick={onSample} className="px-5 py-3.5 text-base">
+              <PlayDot />
               See a sample
             </Button>
           </div>
@@ -290,9 +289,7 @@ function Story({ onBegin }: { onBegin: () => void }) {
         </Reveal>
         <Reveal delay={120}>
           <div className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Why it matters</div>
-          <h2 className="display mt-3 text-[32px] leading-[1.08] text-zinc-900 md:text-[42px]">
-            Arun's claim came back. <span className="grad-text">For a date typo.</span>
-          </h2>
+          <WordReveal text="Arun's claim came back." accent="For a date typo." className="display mt-3 text-[32px] leading-[1.08] text-zinc-900 md:text-[42px]" />
           <p className="mt-4 text-[16px] leading-relaxed text-zinc-600">
             A PF withdrawal is often the money a worker needs between jobs, for a wedding or a hospital bill. EPFO tells you about a mismatch only <b className="text-zinc-900">after</b> the claim fails, and fixing it through the employer can take weeks.
           </p>
@@ -310,8 +307,8 @@ function Story({ onBegin }: { onBegin: () => void }) {
               </li>
             ))}
           </ul>
-          <Button onClick={onBegin} className="mt-7 px-6 py-3.5 text-base">
-            Check yours in 30 seconds <ArrowRight />
+          <Button onClick={onBegin} arrow className="mt-7 px-6 py-3.5 text-base">
+            Check yours in 30 seconds
           </Button>
         </Reveal>
       </div>
@@ -321,90 +318,109 @@ function Story({ onBegin }: { onBegin: () => void }) {
 
 // ---------------------------------------------------------------- how it works
 
-function SectionTitle({
-  eyebrow,
-  children,
-  sub,
-}: {
-  eyebrow: string;
-  children: ReactNode;
-  sub?: ReactNode;
-}) {
+function SectionTitle({ eyebrow, title, accent, sub }: { eyebrow: string; title: string; accent: string; sub?: ReactNode }) {
   return (
-    <Reveal className="max-w-3xl">
-      <div className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">
-        {eyebrow}
-      </div>
-      <h2 className="display mt-3 text-[32px] leading-[1.08] text-zinc-900 md:text-[44px]">
-        {children}
-      </h2>
+    <div className="max-w-3xl">
+      <Reveal>
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">
+          <span className="h-px w-6 bg-emerald-600" />
+          {eyebrow}
+        </div>
+      </Reveal>
+      <WordReveal text={title} accent={accent} className="display mt-3 text-[32px] leading-[1.08] text-zinc-900 md:text-[44px]" />
       {sub && (
-        <p className="mt-4 text-[16px] leading-relaxed text-zinc-600">{sub}</p>
+        <Reveal delay={150}>
+          <p className="mt-4 text-[16px] leading-relaxed text-zinc-600">{sub}</p>
+        </Reveal>
       )}
-    </Reveal>
+    </div>
   );
 }
 
 function HowItWorks() {
   const steps = [
-    {
-      n: "1",
-      title: "Add four photos",
-      text: "Aadhaar, PAN, bank passbook or cheque, and your UAN profile. Gemini Nano reads each one inside Chrome and fills the fields. You can correct anything.",
-      badge: <SourceBadge source="on_device" />,
-      icon: <SparkIcon />,
-      tone: "bg-emerald-500",
-    },
-    {
-      n: "2",
-      title: "Plain code compares",
-      text: "Fixed rules check name, date of birth, gender, Aadhaar checksum, PAN, IFSC, bank account, exit date and KYC. The AI never decides your claim.",
-      badge: <SourceBadge source="code" />,
-      icon: <GearIcon />,
-      tone: "bg-zinc-800",
-    },
-    {
-      n: "3",
-      title: "Fix plan in your language",
-      text: "What to fix first, where on the portal, and who approves it. English on device; தமிழ் and हिन्दी from Gemini in the cloud, which sees only issue codes.",
-      badge: <SourceBadge source="in_cloud" />,
-      icon: <LangIcon />,
-      tone: "bg-blue-600",
-    },
+    { n: "01", title: "Add four photos", text: "Aadhaar, PAN, bank passbook or cheque, and your UAN profile. Gemini Nano reads each one inside Chrome and fills the fields. You can correct anything.", badge: <SourceBadge source="on_device" />, tone: "bg-emerald-500" },
+    { n: "02", title: "Plain code compares", text: "Fixed rules check name, date of birth, gender, Aadhaar checksum, PAN, IFSC, bank account, exit date and KYC. The AI never decides your claim.", badge: <SourceBadge source="code" />, tone: "bg-zinc-800" },
+    { n: "03", title: "Fix plan in your language", text: "What to fix first, where on the portal, and who approves it. English on device; தமிழ் and हिन्दी from Gemini in the cloud, which sees only issue codes.", badge: <SourceBadge source="in_cloud" />, tone: "bg-blue-600" },
+    { n: "04", title: "Proof, not promises", text: "A privacy receipt lists where every step ran, and a live network check shows that none of your values left the device.", badge: <SourceBadge source="on_device" />, tone: "bg-saffron" },
   ];
+  const [line, fill] = useScrollFill<HTMLOListElement>();
   return (
     <section id="how" className="scroll-mt-24 pt-20 md:pt-28">
-      <SectionTitle
-        eyebrow="How it works"
-        sub="One Firebase AI Logic SDK. Each step runs where it belongs, and the app shows you where."
-      >
-        Three steps. <span className="grad-text">Two places to think.</span>
-      </SectionTitle>
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {steps.map((s, i) => (
-          <Reveal key={s.n} delay={i * 120}>
-            <div className="h-full rounded-2xl bg-white p-6 ring-1 ring-zinc-200 transition hover:-translate-y-1 hover:shadow-[0_18px_40px_-20px_rgba(24,24,27,.35)]">
-              <div className="flex items-center justify-between">
-                <span
-                  className={cx(
-                    "flex size-10 items-center justify-center rounded-xl p-2 text-white",
-                    s.tone,
-                  )}
-                >
-                  {s.icon}
-                </span>
-                <span className="display text-4xl text-zinc-200">{s.n}</span>
-              </div>
-              <h3 className="display mt-5 text-xl text-zinc-900">{s.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-zinc-600">
-                {s.text}
-              </p>
-              <div className="mt-4">{s.badge}</div>
-            </div>
-          </Reveal>
-        ))}
+      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+        <Reveal className="order-2 lg:order-1">
+          <ProcessVisual />
+        </Reveal>
+        <div className="order-1 lg:order-2">
+          <SectionTitle
+            eyebrow="How it works"
+            title="Four steps."
+            accent="Two places to think."
+            sub="One Firebase AI Logic SDK. Each step runs where it belongs, and the app shows you where."
+          />
+          <ol ref={line} className="relative mt-8 space-y-6">
+            <span className="absolute bottom-3 left-[17px] top-3 w-0.5 rounded-full bg-zinc-200" aria-hidden />
+            <span className="absolute left-[17px] top-3 w-0.5 origin-top rounded-full bg-gradient-to-b from-emerald-500 via-blue-500 to-saffron" style={{ height: `calc((100% - 24px) * ${fill})` }} aria-hidden />
+            {steps.map((st, i) => {
+              const on = fill >= i / steps.length;
+              return (
+                <li key={st.n} className="relative flex gap-4">
+                  <span className={cx("relative z-10 flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold ring-4 ring-white transition-all duration-500", on ? cx(st.tone, "scale-100 text-white") : "scale-90 bg-zinc-100 text-zinc-400")}>{st.n}</span>
+                  <div className={cx("transition-opacity duration-500", on ? "opacity-100" : "opacity-50")}>
+                    <h3 className="display text-lg text-zinc-900">{st.title}</h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-zinc-600">{st.text}</p>
+                    <div className="mt-2">{st.badge}</div>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </section>
+  );
+}
+
+/** Floating status chips around a sample document, in the style of a product illustration. */
+function ProcessVisual() {
+  return (
+    <div className="relative mx-auto aspect-[5/4] w-full max-w-[560px]">
+      <div className="absolute inset-[8%] rounded-[36px] bg-gradient-to-br from-emerald-50 via-white to-blue-50 ring-1 ring-zinc-200/70" />
+      <div className="absolute left-1/2 top-1/2 w-[64%] -translate-x-1/2 -translate-y-1/2 -rotate-3">
+        <img src="/specimens/B-aadhaar.jpg" alt="Specimen ID card used in the demo" className="w-full rounded-2xl shadow-[0_30px_60px_-24px_rgba(24,24,27,.5)]" />
+      </div>
+      <div className="float-y absolute left-0 top-[10%] flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-lg ring-1 ring-zinc-200">
+        <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500 p-1.5 text-white">
+          <SparkIcon />
+        </span>
+        <div>
+          <div className="text-[12px] font-semibold text-zinc-800">Reading on this device</div>
+          <div className="mt-1 h-1.5 w-28 overflow-hidden rounded-full bg-emerald-100">
+            <div className="bar-fill h-full rounded-full bg-emerald-500" />
+          </div>
+        </div>
+      </div>
+      <div className="float-y absolute right-0 top-[18%] flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 shadow-lg ring-1 ring-zinc-200 [animation-delay:1.2s]">
+        <span className="flex size-7 items-center justify-center rounded-full bg-zinc-800 p-1.5 text-white">
+          <GearIcon />
+        </span>
+        <span className="text-[12px] font-semibold text-zinc-800">Checked in code ✓</span>
+      </div>
+      <div className="float-y absolute bottom-[12%] left-[4%] flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 shadow-lg ring-1 ring-zinc-200 [animation-delay:2.1s]">
+        <span className="flex size-7 items-center justify-center rounded-full bg-saffron p-1.5 text-white">
+          <LockIcon />
+        </span>
+        <span className="text-[12px] font-semibold text-zinc-800">
+          Sent to cloud: <b className="font-mono text-emerald-700">0</b>
+        </span>
+      </div>
+      <div className="float-y absolute bottom-[4%] right-[2%] flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 shadow-lg ring-1 ring-zinc-200 [animation-delay:.6s]">
+        <span className="flex size-7 items-center justify-center rounded-full bg-blue-600 p-1.5 text-white">
+          <LangIcon />
+        </span>
+        <span className="lang-ta text-[12px] font-semibold leading-none text-zinc-800">தமிழ் fix plan</span>
+      </div>
+    </div>
   );
 }
 
@@ -471,10 +487,9 @@ function WhereItRuns() {
             ever sees issue codes. A privacy receipt in the app proves it.
           </>
         }
-      >
-        Private where it matters.{" "}
-        <span className="grad-text">Cloud where it helps.</span>
-      </SectionTitle>
+        title="Private where it matters."
+        accent="Cloud where it helps."
+      />
 
       <Reveal className="mt-10">
         <HybridFlow />
@@ -538,6 +553,103 @@ function WhereItRuns() {
   );
 }
 
+// ---------------------------------------------------------------- built on Firebase
+
+const FIREBASE = [
+  { name: "Firebase AI Logic", note: "one SDK, three inference modes", tone: "emerald" },
+  { name: "Gemini Nano in Chrome", note: "reads documents on device", tone: "teal" },
+  { name: "Gemini in the cloud", note: "Tamil and Hindi plans", tone: "blue" },
+  { name: "App Check", note: "reCAPTCHA Enterprise", tone: "saffron" },
+  { name: "Remote Config", note: "model and rules version", tone: "emerald" },
+  { name: "Authentication", note: "anonymous, no sign-up", tone: "blue" },
+  { name: "Cloud Firestore", note: "counts only, rule-enforced", tone: "saffron" },
+  { name: "Hosting", note: "fast, offline-ready", tone: "teal" },
+] as const;
+const TONE: Record<string, [string, string]> = {
+  emerald: ["ring-emerald-300", "bg-emerald-50 text-emerald-700"],
+  teal: ["ring-teal-300", "bg-teal-50 text-teal-700"],
+  blue: ["ring-blue-300", "bg-blue-50 text-blue-700"],
+  saffron: ["ring-amber-300", "bg-amber-50 text-amber-800"],
+};
+
+function BuiltOnFirebase() {
+  return (
+    <section id="firebase" className="scroll-mt-24 pt-20 md:pt-28">
+      <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div>
+          <SectionTitle
+            eyebrow="Built on Firebase"
+            title="Everything a check needs."
+            accent="Nothing it doesn't."
+            sub="Every Firebase product here has one job, and none of them ever receives your documents."
+          />
+          <div className="mt-8 grid gap-2.5 sm:grid-cols-2">
+            {FIREBASE.map((f, i) => (
+              <Reveal key={f.name} delay={i * 50}>
+                <div className={cx("flex h-full items-center gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 transition hover:-translate-y-0.5 hover:shadow-md", TONE[f.tone][0])}>
+                  <span className={cx("flex size-7 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-bold", TONE[f.tone][1])}>{String(i + 1).padStart(2, "0")}</span>
+                  <span className="min-w-0">
+                    <span className="block text-[14px] font-semibold text-zinc-900">{f.name}</span>
+                    <span className="block truncate text-[12px] text-zinc-500">{f.note}</span>
+                  </span>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+        <Reveal delay={150}>
+          <Orbit />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Orbit() {
+  const inner = [
+    { label: "Gemini Nano", icon: <SparkIcon />, tone: "bg-emerald-500" },
+    { label: "AI Logic", icon: <span className="font-mono text-[10px] font-bold">AI</span>, tone: "bg-teal-600" },
+    { label: "App Check", icon: <LockIcon />, tone: "bg-amber-500" },
+  ];
+  const outer = [
+    { label: "Gemini cloud", icon: <CloudIcon />, tone: "bg-blue-600" },
+    { label: "Firestore", icon: <span className="font-mono text-[10px] font-bold">DB</span>, tone: "bg-amber-600" },
+    { label: "Auth", icon: <UserIcon />, tone: "bg-indigo-600" },
+    { label: "Remote Config", icon: <GearIcon />, tone: "bg-emerald-600" },
+    { label: "Hosting", icon: <span className="font-mono text-[10px] font-bold">www</span>, tone: "bg-zinc-800" },
+  ];
+  const ring = (items: typeof inner, radius: number, spin: string, counter: string) => (
+    <div className={cx("absolute inset-0", spin)}>
+      {items.map((it, i) => {
+        const a = (i / items.length) * 2 * Math.PI - Math.PI / 2;
+        return (
+          <div key={it.label} className="absolute" style={{ left: `${50 + radius * Math.cos(a)}%`, top: `${50 + radius * Math.sin(a)}%`, transform: "translate(-50%,-50%)" }}>
+            <div className={cx("flex flex-col items-center gap-1", counter)}>
+              <span className={cx("flex size-10 items-center justify-center rounded-xl p-2 text-white shadow-lg ring-4 ring-white", it.tone)}>{it.icon}</span>
+              <span className="whitespace-nowrap rounded-md bg-white px-1.5 py-0.5 text-[10px] font-semibold text-zinc-700 shadow-sm ring-1 ring-zinc-200">{it.label}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[460px]">
+      <div className="absolute inset-[6%] rounded-full border border-dashed border-blue-200" />
+      <div className="absolute inset-[24%] rounded-full border border-dashed border-emerald-300" />
+      <div className="absolute inset-[38%] rounded-full bg-gradient-to-br from-emerald-100 to-blue-100 blur-xl" />
+      {ring(outer, 44, "orbit-slow", "orbit-slow-rev")}
+      {ring(inner, 26, "orbit-rev", "orbit")}
+      <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5">
+        <div className="rounded-2xl bg-white p-2 shadow-xl ring-1 ring-zinc-200">
+          <LogoMark className="size-14" />
+        </div>
+        <span className="rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-zinc-800 shadow-sm ring-1 ring-zinc-200">PF Ready</span>
+      </div>
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- samples
 
 function Samples({ onPersona }: { onPersona: (p: Persona) => void }) {
@@ -563,9 +675,9 @@ function Samples({ onPersona }: { onPersona: (p: Persona) => void }) {
       <SectionTitle
         eyebrow="Try it in 30 seconds"
         sub="Three fictional workers with SPECIMEN documents. Pick one and watch the whole check run."
-      >
-        Meet three workers. <span className="grad-text">One is ready.</span>
-      </SectionTitle>
+        title="Meet three workers."
+        accent="One is ready."
+      />
       <div className="mt-10 grid gap-4 md:grid-cols-3">
         {PERSONAS.map((p, i) => {
           const [name, short] = p.label.split(" — ");
@@ -620,9 +732,9 @@ function Devices() {
       <SectionTitle
         eyebrow="At the desk or on the go"
         sub="The checks run in your browser on any device. Reading photos with on-device AI needs desktop Chrome today."
-      >
-        Your laptop reads. <span className="grad-text">Your phone checks.</span>
-      </SectionTitle>
+        title="Your laptop reads."
+        accent="Your phone checks."
+      />
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <Reveal>
           <DeviceCard
@@ -697,11 +809,8 @@ function FinalCta({ onBegin }: { onBegin: () => void }) {
             rejection.
           </p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button
-              onClick={onBegin}
-              className="w-full px-6 py-3.5 text-base sm:w-auto"
-            >
-              Start free check <ArrowRight />
+            <Button onClick={onBegin} arrow className="w-full px-6 py-3.5 text-base sm:w-auto">
+              Start free check
             </Button>
             <a
               href={REPO}
