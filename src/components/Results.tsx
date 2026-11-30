@@ -230,8 +230,8 @@ export function MatchGrid({ result }: { result: CheckResult }) {
                 {cells.map(({ c, cell }) => (
                   <div key={c.key} className={cx('min-w-0 rounded-lg px-3 py-2 ring-1', cell!.status === 'block' ? 'bg-white ring-rose-300' : cell!.status === 'warn' ? 'bg-white ring-amber-300' : 'bg-white ring-zinc-200')}>
                     <dt className={cx('text-[10px] font-semibold uppercase tracking-wide', c.key === 'uan' ? 'text-emerald-700' : 'text-zinc-400')}>{c.label}</dt>
-                    <dd className="mt-0.5 flex items-center justify-between gap-1">
-                      <span className="truncate font-mono text-[13px] text-zinc-800">
+                    <dd className="mt-0.5 flex items-start justify-between gap-1">
+                      <span className="min-w-0 break-all font-mono text-[13px] text-zinc-800">
                         <Diff value={cell!.value || '—'} against={c.key === 'aadhaar' ? undefined : result.grid[r.key].aadhaar?.value} />
                       </span>
                       <StatusIcon status={cell!.status} />

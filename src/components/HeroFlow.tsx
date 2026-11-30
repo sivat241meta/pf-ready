@@ -133,7 +133,7 @@ export function HeroFlow() {
               aria-pressed={on}
               className={cx(
                 'relative min-w-0 overflow-hidden rounded-lg px-2 py-2 text-left ring-1 transition',
-                on ? 'bg-zinc-900 text-white shadow-lg ring-zinc-900' : 'bg-white/85 text-zinc-600 ring-zinc-200 hover:text-zinc-900 hover:ring-zinc-300',
+                on ? 'bg-[#0b2a6f] text-white shadow-lg ring-zinc-900' : 'bg-white/85 text-zinc-600 ring-zinc-200 hover:text-zinc-900 hover:ring-zinc-300',
               )}
             >
               <span className={cx('block text-[10px] font-bold', on ? 'text-[#ffb366]' : 'text-zinc-400')}>{i + 1}</span>
@@ -160,7 +160,7 @@ export function HeroFlow() {
 function Caption({ n, title, sub }: { n: number; title: string; sub: string }) {
   return (
     <div className="hf-rise flex items-start gap-2.5">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-zinc-900 text-[12px] font-bold text-white">{n}</span>
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#0b2a6f] text-[12px] font-bold text-white">{n}</span>
       <div className="min-w-0">
         <div className="display text-[15px] leading-tight text-zinc-900 sm:text-base">{title}</div>
         <div className="text-[11px] leading-snug text-zinc-500 sm:text-xs">{sub}</div>
@@ -497,7 +497,7 @@ function FixPlan() {
           <span className="absolute left-1/2 top-1.5 -translate-x-1/2 rounded bg-white px-1.5 text-[8px] font-bold uppercase tracking-wider text-rose-600 ring-1 ring-rose-200">Privacy line</span>
           <div className="relative mt-2 h-6 overflow-hidden">
             <code
-              className="hf-packet absolute top-0 whitespace-nowrap rounded-md bg-zinc-900 px-2 py-1 font-mono text-[9px] text-emerald-300 shadow-lg sm:text-[10px]"
+              className="hf-packet absolute top-0 whitespace-nowrap rounded-md bg-[#0b2a6f] px-2 py-1 font-mono text-[9px] text-emerald-300 shadow-lg sm:text-[10px]"
               style={{ animationDelay: '1100ms' }}
             >
               {'{"issues":["DOB_DAY_MONTH_SWAP"]}'}

@@ -73,20 +73,25 @@ export function FixPlan({
       )}
 
       <ol className={cx('relative px-5 py-5 md:px-6', loading && 'animate-pulse opacity-50', lang !== 'en' && `lang-${lang}`)}>
-        {steps.length > 1 && <span className="absolute bottom-10 left-[39px] top-10 w-0.5 bg-zinc-200 md:left-[43px]" aria-hidden />}
+        {steps.length > 1 && <span className="absolute bottom-10 left-[39px] top-10 hidden w-0.5 bg-zinc-200 sm:block md:left-[43px]" aria-hidden />}
         {steps.map((s, i) => {
           const blocker = sev.get(s.code) === 'block'
           return (
-            <li key={s.code} className="relative flex gap-4 pb-6 last:pb-0">
-              <div className="relative z-10 shrink-0">
+            <li key={s.code} className="relative flex gap-4 pb-5 last:pb-0 sm:pb-6">
+              <div className="relative z-10 hidden shrink-0 sm:block">
                 <span className={cx('flex size-10 items-center justify-center rounded-xl p-2.5 text-white shadow-sm ring-4 ring-white', blocker ? 'bg-rose-500' : 'bg-amber-500')}>
                   {issueIcon(s.code, rowOf.get(s.code))}
                 </span>
-                <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white ring-2 ring-white">{i + 1}</span>
+                <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-[#0b2a6f] text-[10px] font-bold text-white ring-2 ring-white">{i + 1}</span>
               </div>
-              <div className="min-w-0 flex-1 rounded-xl bg-zinc-50/70 p-4 ring-1 ring-zinc-200">
+              <div className="min-w-0 flex-1 rounded-xl bg-zinc-50/70 p-3.5 ring-1 ring-zinc-200 sm:p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="text-[15px] font-bold text-zinc-900">{s.title}</h4>
+                  {/* phones: the icon sits in the header so the text gets the full width */}
+                  <span className={cx('relative flex size-8 shrink-0 items-center justify-center rounded-lg p-1.5 text-white sm:hidden', blocker ? 'bg-rose-500' : 'bg-amber-500')}>
+                    {issueIcon(s.code, rowOf.get(s.code))}
+                    <span className="absolute -right-1.5 -top-1.5 flex size-4 items-center justify-center rounded-full bg-[#0b2a6f] text-[9px] font-bold text-white ring-2 ring-white">{i + 1}</span>
+                  </span>
+                  <h4 className="min-w-0 flex-1 text-[15px] font-bold text-zinc-900 sm:flex-none">{s.title}</h4>
                   <span className={cx('rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide', blocker ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')}>
                     {blocker ? 'Blocks claim' : 'Check'}
                   </span>

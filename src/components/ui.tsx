@@ -1,4 +1,10 @@
 import {
+  Braces as LBraces,
+  Cpu as LCpu,
+  Database as LDatabase,
+  Globe as LGlobe,
+  KeyRound as LKeyRound,
+  Timer as LTimer,
   CalendarDays as LCalendarDays,
   Camera as LCamera,
   CircleAlert as LCircleAlert,
@@ -222,6 +228,24 @@ export function ShareIcon() {
   return <LShare2 {...I} />
 }
 
+export function DatabaseIcon() {
+  return <LDatabase {...I} />
+}
+export function GlobeIcon() {
+  return <LGlobe {...I} />
+}
+export function CpuIcon() {
+  return <LCpu {...I} />
+}
+export function KeyIcon() {
+  return <LKeyRound {...I} />
+}
+export function TimerIcon() {
+  return <LTimer {...I} />
+}
+export function CodeIcon() {
+  return <LBraces {...I} />
+}
 export function CalendarIcon() {
   return <LCalendarDays {...I} />
 }

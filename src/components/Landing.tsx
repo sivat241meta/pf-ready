@@ -27,6 +27,15 @@ import {
   LogoMark,
   AndroidIcon,
   PhoneIcon,
+  CodeIcon,
+  CpuIcon,
+  DatabaseIcon,
+  GlobeIcon,
+  KeyIcon,
+  PeopleIcon,
+  ShieldIcon,
+  TimerIcon,
+  WarnCircleIcon,
 } from "./ui";
 
 const REPO = "https://github.com/sivat241meta/pf-ready";
@@ -247,25 +256,31 @@ export function Dot({ s }: { s: string }) {
 // ---------------------------------------------------------------- proof strip
 
 function StatStrip() {
-  const stats: [ReactNode, string][] = [
+  const stats: [ReactNode, string, ReactNode, string][] = [
     [
       <CountUp key="a" to={7} suffix=" crore+" />,
       "EPFO members who may need to claim",
+      <PeopleIcon key="i" />,
+      "bg-blue-50 text-blue-700",
     ],
     [
       "1 in 5",
       "PF claims still rejected (Jul 2026)",
+      <WarnCircleIcon key="i" />,
+      "bg-rose-50 text-rose-600",
     ],
     [
       <CountUp key="c" to={2.1} decimals={1} prefix="~" suffix=" s" />,
       "to read a document on device",
+      <TimerIcon key="i" />,
+      "bg-amber-50 text-amber-700",
     ],
-    ["0", "personal fields sent to the cloud"],
+    ["0", "personal fields sent to the cloud", <ShieldIcon key="i" />, "bg-emerald-50 text-emerald-700"],
   ];
   return (
     <section className="mt-20 border-y border-zinc-200 md:mt-24">
       <div className="grid grid-cols-2 divide-zinc-200 md:grid-cols-4 md:divide-x">
-        {stats.map(([n, t], i) => (
+        {stats.map(([n, t, icon, tone], i) => (
           <div
             key={t}
             className={cx(
@@ -273,6 +288,7 @@ function StatStrip() {
               i < 2 && "border-b border-zinc-200 md:border-b-0",
             )}
           >
+            <span className={cx("mb-3 flex size-9 items-center justify-center rounded-lg p-2", tone)}>{icon}</span>
             <div className="display text-3xl text-zinc-900 md:text-4xl">
               {i === 3 ? <span className="grad-text">{n}</span> : n}
             </div>
@@ -610,15 +626,15 @@ function WhereItRuns() {
 // ---------------------------------------------------------------- built on Firebase
 
 const FIREBASE = [
-  { name: "Firebase AI Logic", note: "one SDK, three inference modes", tone: "emerald" },
-  { name: "Gemini Nano in Chrome", note: "reads documents on device", tone: "teal" },
-  { name: "Gemini in the cloud", note: "plans in 7 Indian languages", tone: "blue" },
-  { name: "App Check", note: "reCAPTCHA Enterprise", tone: "saffron" },
-  { name: "Remote Config", note: "model and rules version", tone: "emerald" },
-  { name: "Authentication", note: "anonymous, no sign-up", tone: "blue" },
-  { name: "Cloud Firestore", note: "counts only, rule-enforced", tone: "saffron" },
-  { name: "Hosting", note: "fast, offline-ready", tone: "teal" },
-] as const;
+  { name: "Firebase AI Logic", note: "one SDK, three inference modes", tone: "emerald", icon: <CpuIcon /> },
+  { name: "Gemini Nano in Chrome", note: "reads documents on device", tone: "teal", icon: <SparkIcon /> },
+  { name: "Gemini in the cloud", note: "plans and letters, codes only", tone: "blue", icon: <CloudIcon /> },
+  { name: "App Check", note: "reCAPTCHA Enterprise", tone: "saffron", icon: <ShieldIcon /> },
+  { name: "Remote Config", note: "model and rules version", tone: "emerald", icon: <GearIcon /> },
+  { name: "Authentication", note: "anonymous, no sign-up", tone: "blue", icon: <KeyIcon /> },
+  { name: "Cloud Firestore", note: "counts only, rule-enforced", tone: "saffron", icon: <DatabaseIcon /> },
+  { name: "Hosting", note: "fast, offline-ready", tone: "teal", icon: <GlobeIcon /> },
+];
 const TONE: Record<string, [string, string]> = {
   emerald: ["ring-emerald-300", "bg-emerald-50 text-emerald-700"],
   teal: ["ring-teal-300", "bg-teal-50 text-teal-700"],
@@ -641,7 +657,7 @@ function BuiltOnFirebase() {
             {FIREBASE.map((f, i) => (
               <Reveal key={f.name} delay={i * 50}>
                 <div className={cx("flex h-full items-center gap-3 rounded-xl bg-white px-3 py-2.5 ring-1 transition hover:-translate-y-0.5 hover:shadow-md", TONE[f.tone][0])}>
-                  <span className={cx("flex size-7 shrink-0 items-center justify-center rounded-md font-mono text-[11px] font-bold", TONE[f.tone][1])}>{String(i + 1).padStart(2, "0")}</span>
+                  <span className={cx("flex size-8 shrink-0 items-center justify-center rounded-lg p-1.5", TONE[f.tone][1])}>{f.icon}</span>
                   <span className="min-w-0">
                     <span className="block text-[14px] font-semibold text-zinc-900">{f.name}</span>
                     <span className="block truncate text-[12px] text-zinc-500">{f.note}</span>
@@ -662,15 +678,15 @@ function BuiltOnFirebase() {
 function Orbit() {
   const inner = [
     { label: "Gemini Nano", icon: <SparkIcon />, tone: "bg-emerald-500" },
-    { label: "AI Logic", icon: <span className="font-mono text-[10px] font-bold">AI</span>, tone: "bg-teal-600" },
-    { label: "App Check", icon: <LockIcon />, tone: "bg-amber-500" },
+    { label: "AI Logic", icon: <CpuIcon />, tone: "bg-teal-600" },
+    { label: "App Check", icon: <ShieldIcon />, tone: "bg-amber-500" },
   ];
   const outer = [
     { label: "Gemini cloud", icon: <CloudIcon />, tone: "bg-blue-600" },
-    { label: "Firestore", icon: <span className="font-mono text-[10px] font-bold">DB</span>, tone: "bg-amber-600" },
-    { label: "Auth", icon: <UserIcon />, tone: "bg-blue-700" },
+    { label: "Firestore", icon: <DatabaseIcon />, tone: "bg-amber-600" },
+    { label: "Auth", icon: <KeyIcon />, tone: "bg-blue-700" },
     { label: "Remote Config", icon: <GearIcon />, tone: "bg-emerald-600" },
-    { label: "Hosting", icon: <span className="font-mono text-[10px] font-bold">www</span>, tone: "bg-zinc-800" },
+    { label: "Hosting", icon: <GlobeIcon />, tone: "bg-blue-900" },
   ];
   const ring = (items: typeof inner, radius: number, spin: string, counter: string) => (
     <div className={cx("absolute inset-0", spin)}>
@@ -797,9 +813,9 @@ function Devices() {
     <section className="pt-20 md:pt-28">
       <SectionTitle
         eyebrow="At the desk or on the go"
-        sub="The checks run in your browser on any device. Reading photos with on-device AI needs desktop Chrome today."
-        title="Your laptop reads."
-        accent="Your phone checks."
+        sub="On a laptop, Gemini Nano in Chrome reads your photos. On a phone, a text scanner reads them on the phone. Either way, nothing is uploaded."
+        title="Laptop or phone."
+        accent="Read on the device."
       />
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <Reveal>
@@ -869,16 +885,28 @@ function DeviceCard({ icon, title, points, photo, alt }: { icon: ReactNode; titl
 function FinalCta({ onBegin }: { onBegin: () => void }) {
   return (
     <Reveal className="pt-20 md:pt-28">
-      <div className="relative overflow-hidden rounded-3xl bg-zinc-900 px-6 py-12 text-center md:px-12 md:py-16">
-        <div className="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(600px_300px_at_15%_0%,#ff9933_0%,transparent_60%),radial-gradient(600px_300px_at_90%_100%,#138808_0%,transparent_60%)]" />
+      <div className="navy-panel relative overflow-hidden rounded-3xl px-6 py-12 text-center md:px-12 md:py-16">
         <div className="relative">
           <h2 className="display text-[32px] leading-[1.08] text-white md:text-[48px]">
             Check before you claim.
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-zinc-300">
+          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-blue-100/85">
             Thirty seconds now can save weeks of back-and-forth after a
             rejection.
           </p>
+          <div className="mx-auto mt-6 flex max-w-2xl flex-wrap items-center justify-center gap-2 text-[13px] font-semibold text-white/90">
+            {[
+              [<LockIcon key="l" />, "Read on your device"],
+              [<GearIcon key="g" />, "Checked in code"],
+              [<CloudIcon key="c" />, "Cloud sees issue codes only"],
+              [<WifiOffIcon key="w" />, "Works offline"],
+            ].map(([icon, label]) => (
+              <span key={label as string} className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 ring-1 ring-inset ring-white/15">
+                <span className="size-4 text-emerald-300">{icon}</span>
+                {label}
+              </span>
+            ))}
+          </div>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button onClick={onBegin} arrow className="w-full px-6 py-3.5 text-base sm:w-auto">
               Start free check
@@ -889,6 +917,9 @@ function FinalCta({ onBegin }: { onBegin: () => void }) {
               rel="noreferrer"
               className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-base font-semibold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/10 sm:w-auto"
             >
+              <span className="size-4">
+                <CodeIcon />
+              </span>
               View the code
             </a>
           </div>

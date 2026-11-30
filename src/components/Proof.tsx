@@ -20,12 +20,11 @@ export function ProofCard({ docs, photos, onOpen }: { docs: Partial<Record<DocKi
   const clean = r.totalFound === 0
   const noPhoto = photos.count === 0 || r.largest < photos.bytes / Math.max(1, photos.count) / 2
   return (
-    <div className={cx('rise relative overflow-hidden rounded-2xl p-6 text-white md:p-8', clean ? 'bg-zinc-900' : 'bg-rose-900')}>
-      <div className="pointer-events-none absolute inset-0 opacity-50 [background:radial-gradient(500px_220px_at_10%_0%,#138808_0%,transparent_60%),radial-gradient(500px_220px_at_100%_100%,#ff9933_0%,transparent_60%)]" />
+    <div className={cx('rise relative overflow-hidden rounded-2xl p-6 text-white md:p-8', clean ? 'navy-panel' : 'bg-gradient-to-br from-rose-800 to-rose-950')}>
       <div className="relative grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
         <div className="flex items-center gap-4">
           <div className="display text-[72px] leading-none text-emerald-400 md:text-[88px]">{r.totalFound}</div>
-          <div className="max-w-[220px] text-[14px] leading-snug text-zinc-300">
+          <div className="max-w-[220px] text-[14px] leading-snug text-blue-100/80">
             {clean ? (
               <>
                 of your personal values found in <b className="text-white">{r.requests}</b> request{r.requests === 1 ? '' : 's'} this page sent ({kb(r.bytesOut)})

@@ -39,11 +39,11 @@ export function HybridFlow() {
       {/* the only thing that crosses */}
       <div className="relative hidden h-11 border-t border-zinc-100 bg-white md:block">
         <span className="absolute left-6 top-1/2 -translate-y-1/2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">The only thing that crosses:</span>
-        <span className="packet absolute top-1/2 -translate-y-1/2 rounded-md bg-zinc-900 px-2.5 py-1 font-mono text-[11px] text-emerald-300 shadow-lg">{'{"issues":["DOB_DAY_MONTH_SWAP"]}'}</span>
+        <span className="packet navy-chip absolute top-1/2 -translate-y-1/2 rounded-md px-2.5 py-1 font-mono text-[11px] text-emerald-300 shadow-lg">{'{"issues":["DOB_DAY_MONTH_SWAP"]}'}</span>
       </div>
       <div className="border-t border-zinc-100 bg-white px-5 py-3 md:hidden">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">The only thing that crosses</div>
-        <code className="mt-1 inline-block rounded-md bg-zinc-900 px-2.5 py-1 font-mono text-[11px] text-emerald-300">{'{"issues":["DOB_DAY_MONTH_SWAP"]}'}</code>
+        <code className="navy-chip mt-1 inline-block rounded-md px-2.5 py-1 font-mono text-[11px] text-emerald-300">{'{"issues":["DOB_DAY_MONTH_SWAP"]}'}</code>
       </div>
     </div>
   )

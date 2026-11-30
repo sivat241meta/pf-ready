@@ -359,13 +359,16 @@ body {
     0 16px 30px -10px rgba(19, 136, 8, 0.7);
 }
 .btn-dark {
-  background: linear-gradient(180deg, #3f3f46 0%, #18181b 60%);
+  background: linear-gradient(180deg, #24489e 0%, #0b2a6f 55%, #0a2160 100%);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 10px 22px -10px rgba(24, 24, 27, 0.6);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 10px 22px -10px rgba(11, 42, 111, 0.6);
 }
 .btn-dark:hover {
   transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 14px 28px -10px rgba(11, 42, 111, 0.7);
 }
 .btn-shine::after {
   content: '';
@@ -568,4 +571,20 @@ body {
   .fill-flash {
     animation: none;
   }
+}
+
+/* Deep navy panel with soft saffron and green glows: replaces harsh black slabs */
+.navy-panel {
+  background:
+    radial-gradient(520px 260px at 0% 0%, rgba(255, 153, 51, 0.2), transparent 62%),
+    radial-gradient(560px 300px at 100% 100%, rgba(31, 157, 85, 0.28), transparent 62%),
+    linear-gradient(135deg, #12337f 0%, #0b2a6f 38%, #0b1d4f 70%, #0b1638 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 28px 60px -28px rgba(11, 42, 111, 0.55);
+}
+.navy-chip {
+  background: linear-gradient(135deg, #0f2f7a, #0b1d4f);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
