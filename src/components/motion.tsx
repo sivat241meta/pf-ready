@@ -4,7 +4,7 @@ import { cx } from './ui'
 const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** True once the element has scrolled into view (stays true). */
-export function useInView<T extends Element>(threshold = 0.15) {
+export function useInView<T extends Element>(threshold = 0.15, rootMargin = '0px 0px -8% 0px') {
   const ref = useRef<T>(null)
   const [seen, setSeen] = useState(false)
   useEffect(() => {
@@ -18,11 +18,11 @@ export function useInView<T extends Element>(threshold = 0.15) {
           io.disconnect()
         }
       },
-      { threshold, rootMargin: '0px 0px -8% 0px' },
+      { threshold, rootMargin },
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [seen, threshold])
+  }, [seen, threshold, rootMargin])
   return [ref, seen] as const
 }
 
@@ -42,7 +42,8 @@ export function Reveal({ children, className, delay = 0 }: { children: ReactNode
 
 /** Counts from 0 to `to` when scrolled into view. */
 export function CountUp({ to, ms = 1200, prefix = '', suffix = '', decimals = 0 }: { to: number; ms?: number; prefix?: string; suffix?: string; decimals?: number }) {
-  const [ref, seen] = useInView<HTMLSpanElement>(0.4)
+  // Start as soon as any part is on screen, so a half-visible strip never sits at 0.
+  const [ref, seen] = useInView<HTMLSpanElement>(0, '0px 0px 10% 0px')
   const [v, setV] = useState(0)
   useEffect(() => {
     if (!seen) return
@@ -116,7 +117,7 @@ export function BackToTop() {
     >
       <svg viewBox="0 0 48 48" className="absolute inset-0 size-full -rotate-90" aria-hidden>
         <circle cx="24" cy="24" r={r} fill="none" stroke="#f1f1f4" strokeWidth="3" />
-        <circle cx="24" cy="24" r={r} fill="none" stroke="#059669" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="#138808" strokeWidth="3" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - p)} />
       </svg>
       <svg viewBox="0 0 24 24" className="relative size-5 text-zinc-800" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M12 19V5M6 11l6-6 6 6" />

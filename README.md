@@ -49,10 +49,12 @@ flowchart LR
 
 ## Try it (judges)
 1. Open **https://pf-ready.web.app** in **desktop Chrome**.
-2. Click **"See a sample"** (or *Try a sample* on the documents screen). There are three fictional people, each with specimen document images in `public/specimens/`:
+2. Click **"See a sample"** (or *Try a sample* on the documents screen). There are five fictional people, each with specimen document images in `public/specimens/`:
    - **Meena:** everything matches.
+   - **Divya:** everything matches, with a masked Aadhaar (only the last 4 digits shown).
    - **Arun:** the day and month of the date of birth are swapped in EPFO.
    - **Karthik:** initials differ, the bank account is in another name, and the exit date is not marked.
+   - **Suresh:** EPFO has a different Aadhaar linked and the wrong gender, and bank KYC is not approved.
 3. With Gemini Nano available, the specimen images are read on device; you see the "On this device" badges. Without it, the sample values are filled in and marked "Typed by you", and the rest of the app works the same.
 4. Click **Check my claim**, then switch the fix plan to **தமிழ்** or **हिन्दी**, then open the **privacy receipt**.
 5. Turn off Wi-Fi and run it again. The checks and the English plan still work, and Tamil and Hindi say they need the cloud.
@@ -87,7 +89,7 @@ npm test                     # 25+ unit tests: rules, PII guard, AI parsing
 Everything in this repository was written during the #BuildHybridAI submission period (Nov 2026). No pre-existing project code is reused. The app uses standard open-source libraries (React, Vite, Tailwind, Vitest) and AI coding assistance.
 
 ## Accuracy
-On-device extraction on the specimen set, 3 runs of 24 images: **98.1% of fields on clean photos, 99.4% on deliberately bad photos**, about 2.4 s per document. The only misses were single IFSC digits, which the bank-vs-UAN cross-check flags. Aadhaar cards that also print a 16-digit VID are handled by "AI reads, code decides": the model lists every 4-4-4 number and code picks the one that passes the checksum. See [docs/results.md](docs/results.md).
+On-device extraction on the specimen set (5 people, 20 documents, clean and bad photos, 3 runs): **98.5% of fields on clean photos, 100% on deliberately bad photos**, about 2.2 s per document. The only misses were one character of an IFSC or PAN code. Aadhaar cards that also print a 16-digit VID are handled by "AI reads, code decides": the model lists every 4-4-4 number and code picks the one that passes the checksum. See [docs/results.md](docs/results.md).
 
 ## Limits, honestly
 - Gemini Nano runs only in **desktop** Chrome, and on the web it reads English, Japanese, Spanish, German and French. Indian documents usually have English text alongside the local language; Tamil-only fields are typed by hand.

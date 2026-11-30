@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cloudPayload, evaluate } from './rules'
+import { PERSONAS } from './samples'
 import type { Answers, DocEntry, DocKind } from './types'
 
 const doc = (kind: DocKind, fields: DocEntry['fields']): DocEntry => ({ kind, fields, source: 'manual', ms: 0 })
@@ -82,5 +83,23 @@ describe('evaluate', () => {
     const payload = JSON.stringify(cloudPayload(c))
     expect(payload).not.toMatch(/meen|meer|ragh|1988|0124|4321|ABCP|SBIN/i)
     expect(cloudPayload(c)).toEqual(['NAME_MISMATCH', 'DOB_MISMATCH', 'BANK_NAME_MISMATCH', 'BANK_KYC_NOT_APPROVED', 'EXIT_DATE_MISSING'])
+  })
+})
+
+describe('the five sample workers', () => {
+  const run = (id: string) => {
+    const p = PERSONAS.find((x) => x.id === id)!
+    const docs = Object.fromEntries(Object.entries(p.fields).map(([k, f]) => [k, { kind: k, fields: f, source: 'on_device', ms: 0 }])) as never
+    return evaluate(docs, p.answers)
+  }
+  it('Meena and Divya (masked Aadhaar) are ready', () => {
+    expect(run('A').ready).toBe(true)
+    expect(run('D').ready).toBe(true)
+    expect(run('D').findings).toEqual([])
+  })
+  it('Suresh: different Aadhaar linked, gender wrong in EPFO, bank KYC not approved', () => {
+    const codes = run('E').findings.map((f) => f.code)
+    expect(codes).toEqual(expect.arrayContaining(['AADHAAR_LAST4_MISMATCH', 'GENDER_MISMATCH', 'BANK_KYC_NOT_APPROVED']))
+    expect(run('E').ready).toBe(false)
   })
 })

@@ -23,6 +23,8 @@ LOOKS = {
     "A": dict(skin="#c68a63", shade="#a8704d", hair="#1c1917", style="long", shirt="#0f766e", bg="#e6f4f1", bindi=True),
     "B": dict(skin="#b97b56", shade="#9a6243", hair="#111827", style="short", shirt="#1e40af", bg="#e8eefc", mustache=True),
     "C": dict(skin="#8d5a3b", shade="#74472d", hair="#0c0a09", style="wavy", shirt="#7c2d12", bg="#fdf0e6", stubble=True),
+    "D": dict(skin="#b07650", shade="#93603f", hair="#17110d", style="long", shirt="#6d28d9", bg="#f1ecfb", bindi=True),
+    "E": dict(skin="#9a6243", shade="#7f4f35", hair="#1f1a17", style="short", shirt="#475569", bg="#eef1f5", mustache=True),
 }
 
 
@@ -245,13 +247,13 @@ def member_portal(p, face):
         ("Date of Birth", dmy(u["dob"]), None),
         ("Gender", gender_word(u["gender"]), None),
         ("Aadhaar (linked)", "XXXX XXXX " + u["aadhaarLast4"], "Verified"),
-        ("Bank A/c (KYC)", "XXXXXX" + u["bankLast4"], "Approved"),
+        ("Bank A/c (KYC)", "XXXXXX" + u["bankLast4"], "Approved" if p["answers"]["bankKycApproved"] == "yes" else "Pending"),
         ("Bank IFSC", u["bankIfsc"], None),
     ]
     trs = "".join(
         f'<tr><td style="padding:12px 18px;color:#374151;border-bottom:1px solid #e5e7eb;width:250px;font-size:23px">{html.escape(k)}</td>'
         f'<td style="padding:12px 18px;font-weight:800;font-size:27px;letter-spacing:.5px;border-bottom:1px solid #e5e7eb">{html.escape(v)}'
-        + (f' <span style="margin-left:12px;font:700 15px {FONT};color:#047857;background:#d1fae5;padding:4px 10px;border-radius:99px;vertical-align:middle">{chip}</span>' if chip else "")
+        + (f' <span style="margin-left:12px;font:700 15px {FONT};color:{"#b45309" if chip == "Pending" else "#047857"};background:{"#fef3c7" if chip == "Pending" else "#d1fae5"};padding:4px 10px;border-radius:99px;vertical-align:middle">{chip}</span>' if chip else "")
         + "</td></tr>"
         for k, v, chip in rows
     )

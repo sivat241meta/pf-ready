@@ -4,14 +4,61 @@
   --font-sans: 'Inter', 'Noto Sans Tamil', 'Noto Sans Devanagari', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-display: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Tamil', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
   --color-ink: #18181b;
-  --color-brand: #059669;
-  --color-brand-dark: #047857;
-  --color-brand-soft: #ecfdf5;
-  --color-saffron: #f59e0b;
-  --color-saffron-soft: #fff7e6;
+  /* Tiranga palette: India green, saffron, navy (colours only — no flag or emblem). */
+  --color-brand: #138808;
+  --color-brand-dark: #0f6e07;
+  --color-brand-soft: #effbea;
+  --color-saffron: #ff9933;
+  --color-saffron-soft: #fff6ec;
+  --color-navy: #0b2a6f;
+
+  /* India green replaces emerald everywhere */
+  --color-emerald-50: #effbea;
+  --color-emerald-100: #dcf5d2;
+  --color-emerald-200: #bbe9a8;
+  --color-emerald-300: #8fd772;
+  --color-emerald-400: #5cbf3f;
+  --color-emerald-500: #2fa31c;
+  --color-emerald-600: #138808;
+  --color-emerald-700: #0f6e07;
+  --color-emerald-800: #10570b;
+  --color-emerald-900: #0e470c;
+  --color-emerald-950: #052a03;
+  /* teal sits between green and navy */
+  --color-teal-50: #ecf8f3;
+  --color-teal-100: #d1efe2;
+  --color-teal-200: #a5dfc6;
+  --color-teal-300: #6cc8a3;
+  --color-teal-400: #34a97f;
+  --color-teal-500: #158a63;
+  --color-teal-600: #0e7354;
+  --color-teal-700: #0d5c45;
+  /* navy (Ashoka-chakra blue) replaces blue */
+  --color-blue-50: #eef2fb;
+  --color-blue-100: #dbe3f6;
+  --color-blue-200: #b6c6ec;
+  --color-blue-300: #869fdc;
+  --color-blue-400: #5677c6;
+  --color-blue-500: #2f55ad;
+  --color-blue-600: #1a3f94;
+  --color-blue-700: #133279;
+  --color-blue-800: #0f2862;
+  --color-blue-900: #0b1f4d;
+  /* saffron replaces amber */
+  --color-amber-50: #fff6ec;
+  --color-amber-100: #ffe8d0;
+  --color-amber-200: #ffd0a1;
+  --color-amber-300: #ffb672;
+  --color-amber-400: #ffa54f;
+  --color-amber-500: #ff9933;
+  --color-amber-600: #e57c10;
+  --color-amber-700: #bf620a;
+  --color-amber-800: #964c0c;
+  --color-amber-900: #7a3f0e;
 }
 
 html {
+  scrollbar-gutter: stable;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   background: #ffffff;
@@ -34,7 +81,7 @@ body {
 
 /* Green → teal → blue accent for the key words in a heading */
 .grad-text {
-  background: linear-gradient(90deg, #059669 0%, #0d9488 45%, #2563eb 100%);
+  background: linear-gradient(90deg, #ff8a1f 0%, #138808 52%, #0b2a6f 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -65,7 +112,7 @@ body {
   position: absolute;
   inset: 0 0 auto 0;
   height: 28%;
-  background: linear-gradient(180deg, transparent, rgba(5, 150, 105, 0.35), transparent);
+  background: linear-gradient(180deg, transparent, rgba(19, 136, 8, 0.35), transparent);
   animation: sweep 1.4s ease-in-out infinite;
 }
 
@@ -173,7 +220,7 @@ body {
   }
 }
 .grad-shimmer {
-  background: linear-gradient(90deg, #059669, #0d9488, #2563eb, #0d9488, #059669);
+  background: linear-gradient(90deg, #ff8a1f, #138808, #0b2a6f, #138808, #ff8a1f);
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -242,10 +289,10 @@ body {
   animation: wire-flow 0.9s linear infinite;
 }
 .wire-emerald {
-  background-image: linear-gradient(90deg, #10b981 50%, transparent 50%);
+  background-image: linear-gradient(90deg, #2fa31c 50%, transparent 50%);
 }
 .wire-blue {
-  background-image: linear-gradient(90deg, #3b82f6 50%, transparent 50%);
+  background-image: linear-gradient(90deg, #2f55ad 50%, transparent 50%);
 }
 @keyframes packet {
   0% {
@@ -280,18 +327,18 @@ body {
 
 /* ---- buttons (glossy, glowing, with a light sweep on hover) ---- */
 .btn-primary {
-  background: linear-gradient(180deg, #10b981 0%, #059669 55%, #047857 100%);
+  background: linear-gradient(180deg, #2fa31c 0%, #138808 55%, #0f6e07 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 1px 2px rgba(4, 120, 87, 0.35),
-    0 10px 22px -8px rgba(5, 150, 105, 0.65);
+    0 1px 2px rgba(15, 110, 7, 0.35),
+    0 10px 22px -8px rgba(19, 136, 8, 0.55);
 }
 .btn-primary:hover {
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2px 4px rgba(4, 120, 87, 0.35),
-    0 16px 30px -10px rgba(5, 150, 105, 0.75);
+    0 2px 4px rgba(15, 110, 7, 0.35),
+    0 16px 30px -10px rgba(19, 136, 8, 0.7);
 }
 .btn-dark {
   background: linear-gradient(180deg, #3f3f46 0%, #18181b 60%);
@@ -327,7 +374,7 @@ body {
   animation: draw 1.1s 0.5s cubic-bezier(0.6, 0, 0.2, 1) forwards;
 }
 .marker {
-  background: linear-gradient(transparent 62%, rgba(16, 185, 129, 0.18) 62%, rgba(16, 185, 129, 0.18) 92%, transparent 92%);
+  background: linear-gradient(transparent 62%, rgba(255, 153, 51, 0.22) 62%, rgba(255, 153, 51, 0.22) 92%, transparent 92%);
   padding: 0 0.08em;
 }
 

@@ -99,7 +99,7 @@ export function DocCard({
   }
 
   return (
-    <Card className="rise flex flex-col overflow-hidden">
+    <Card id={`doc-${kind}`} className="rise flex scroll-mt-24 flex-col overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="flex min-w-0 items-start gap-3">
           <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-lg p-[7px] text-white', look.tone)}>{look.icon}</span>
@@ -131,7 +131,7 @@ export function DocCard({
           }}
           className={cx(
             'relative flex w-full items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition',
-            preview || canRead ? 'h-36' : 'h-20',
+            'h-32',
             drag ? 'border-emerald-500 bg-emerald-50' : preview ? 'border-zinc-200 bg-zinc-100' : 'border-zinc-200 bg-zinc-50 hover:border-emerald-300 hover:bg-emerald-50/40',
             busy && 'scan-sweep',
           )}

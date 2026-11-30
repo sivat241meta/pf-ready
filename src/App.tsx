@@ -15,7 +15,7 @@ import { MatchGrid, Verdict } from './components/Results'
 import { ReceiptButton, ReceiptDrawer } from './components/Receipt'
 import { NetSection, ProofCard } from './components/Proof'
 import { BackToTop, ScrollProgress } from './components/motion'
-import { Button, Card, LaptopIcon, LockIcon, Logo, PhoneIcon, PrintIcon, ShareIcon, cx } from './components/ui'
+import { BankIcon, Button, Card, CardIcon, CheckIcon, IdIcon, UserIcon, LaptopIcon, LockIcon, Logo, PhoneIcon, PrintIcon, ShareIcon, cx } from './components/ui'
 
 type Stage = 'start' | 'docs' | 'result'
 const KINDS: DocKind[] = ['aadhaar', 'pan', 'bank', 'uan']
@@ -25,6 +25,7 @@ export default function App() {
   const [stage, setStageState] = useState<Stage>('start')
   const [models, setModels] = useState<Models | null>(null)
   const [nano, setNanoState] = useState<NanoStatus>('unsupported')
+  const [nanoKnown, setNanoKnown] = useState(false)
   const nanoRef = useRef<NanoStatus>('unsupported')
   const setNano = (n: NanoStatus) => {
     nanoRef.current = n
@@ -61,7 +62,10 @@ export default function App() {
       setModels(createModels(h.ai, h.cloudModel))
       setRulesVersion(h.rulesVersion)
     })
-    nanoStatus().then(setNano)
+    nanoStatus().then((n) => {
+      setNano(n)
+      setNanoKnown(true)
+    })
     const on = () => setOnline(true)
     const off = () => setOnline(false)
     addEventListener('online', on)
@@ -135,7 +139,7 @@ export default function App() {
 
   async function runCheck() {
     const r = evaluate(docs, answers)
-    logStep({ step: `Compare ${Object.keys(docs).length} documents · ${r.findings.length} findings`, source: 'code', ms: 1, sentToCloud: 0 })
+    logStep({ step: `Compare ${Object.keys(docs).length} documents · ${r.findings.length} finding${r.findings.length === 1 ? '' : 's'}`, source: 'code', ms: 1, sentToCloud: 0 })
     setResult(r)
     setSummary({ text: '', source: 'code' })
     setStage('result')
@@ -220,10 +224,11 @@ export default function App() {
                 Add your <span className="grad-text">documents</span>
               </h1>
               <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-zinc-600">
-                Aadhaar and UAN profile are needed; PAN and bank make the check complete. Check every field: you can correct anything.
+                Add a photo of each document, then check every field: you can correct anything.
               </p>
             </div>
-            <DeviceNotice status={nano} hasFirebase={!!models} progress={progress} />
+            <NeedList docs={docs} />
+            <DeviceNotice status={nano} known={nanoKnown} hasFirebase={!!models} progress={progress} />
             <SampleBar onPersona={loadPersona} />
 
             <div className="mt-6 grid gap-4 md:grid-cols-2 md:gap-5">
@@ -234,7 +239,7 @@ export default function App() {
                   entry={docs[k]}
                   preview={previews[k]}
                   busy={!!busy[k]}
-                  canRead={nano === 'available' && !!models}
+                  canRead={nanoKnown ? nano === 'available' && !!models : true}
                   onFile={(f) => readImage(k, f)}
                   onChange={(fields: DocFields) => setDocs((d) => ({ ...d, [k]: { kind: k, fields, source: d[k]?.source === 'on_device' ? 'on_device' : 'manual', ms: d[k]?.ms ?? 0 } }))}
                 />
@@ -386,7 +391,11 @@ function NanoPill({ status, progress, hasFirebase, online }: { status: NanoStatu
 }
 
 /** Tells the user, in plain words, what this device can do. */
-function DeviceNotice({ status, hasFirebase, progress }: { status: NanoStatus; hasFirebase: boolean; progress: number | null }) {
+function DeviceNotice({ status, known, hasFirebase, progress }: { status: NanoStatus; known: boolean; hasFirebase: boolean; progress: number | null }) {
+  if (!known) {
+    // Same size as the real notice, so nothing jumps when Chrome answers.
+    return <div className="mt-5 h-[50px] animate-pulse rounded-xl bg-zinc-100" aria-hidden />
+  }
   if (progress !== null) {
     return (
       <Notice tone="emerald" icon={<LaptopIcon />}>
@@ -412,6 +421,53 @@ function DeviceNotice({ status, hasFirebase, progress }: { status: NanoStatus; h
     <Notice tone="amber" icon={<PhoneIcon />}>
       <b>This browser has no on-device AI yet</b>, so photos are not read automatically and are never uploaded. Type the values from each document: the checks still run on this device. For automatic reading, open PF Ready in Chrome on a laptop.
     </Notice>
+  )
+}
+
+const NEED: { kind: DocKind; title: string; need: 'Required' | 'Recommended'; tip: string; icon: React.ReactNode; tone: string }[] = [
+  { kind: 'aadhaar', title: 'Aadhaar', need: 'Required', tip: 'Front side. A masked Aadhaar is fine.', icon: <IdIcon />, tone: 'bg-emerald-600' },
+  { kind: 'uan', title: 'UAN profile', need: 'Required', tip: 'Screenshot of Profile and KYC on the EPFO member portal.', icon: <UserIcon />, tone: 'bg-amber-500' },
+  { kind: 'pan', title: 'PAN card', need: 'Recommended', tip: 'Front side.', icon: <CardIcon />, tone: 'bg-blue-600' },
+  { kind: 'bank', title: 'Bank passbook', need: 'Recommended', tip: 'First page, or a cancelled cheque.', icon: <BankIcon />, tone: 'bg-teal-600' },
+]
+
+/** What the check needs, what is optional, where to get it, and what is already added. */
+function NeedList({ docs }: { docs: Partial<Record<DocKind, DocEntry>> }) {
+  const done = NEED.filter((n) => docs[n.kind]).length
+  return (
+    <div className="mt-5 rounded-2xl bg-white p-4 ring-1 ring-zinc-200 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="display text-base text-zinc-900">What you need</h2>
+        <div className="flex items-center gap-2 text-xs font-semibold text-zinc-500">
+          <span className="h-1.5 w-24 overflow-hidden rounded-full bg-zinc-100">
+            <span className="block h-full rounded-full bg-gradient-to-r from-saffron via-emerald-600 to-blue-600 transition-all duration-500" style={{ width: `${(done / NEED.length) * 100}%` }} />
+          </span>
+          {done} of {NEED.length} added
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {NEED.map((n) => {
+          const ok = !!docs[n.kind]
+          return (
+            <a
+              key={n.kind}
+              href={`#doc-${n.kind}`}
+              className={cx('flex items-start gap-3 rounded-xl p-3 ring-1 transition hover:-translate-y-0.5', ok ? 'bg-emerald-50/60 ring-emerald-200' : 'bg-zinc-50 ring-zinc-200 hover:ring-zinc-300')}
+            >
+              <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-lg p-2 text-white', n.tone)}>{n.icon}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="whitespace-nowrap text-sm font-semibold text-zinc-900">{n.title}</span>
+                  <span className={cx('rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide', n.need === 'Required' ? 'bg-rose-50 text-rose-700' : 'bg-zinc-200/70 text-zinc-600')}>{n.need}</span>
+                </span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-zinc-500">{n.tip}</span>
+              </span>
+              <span className={cx('mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full p-[3px]', ok ? 'bg-emerald-600 text-white' : 'ring-2 ring-zinc-300')}>{ok && <CheckIcon />}</span>
+            </a>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 

@@ -298,7 +298,7 @@ function SceneCompare({ t }: { t: number }) {
               cy="22"
               r={r}
               fill="none"
-              stroke={flagged ? '#e11d48' : '#059669'}
+              stroke={flagged ? '#e11d48' : '#138808'}
               strokeWidth="5"
               strokeLinecap="round"
               strokeDasharray={c}

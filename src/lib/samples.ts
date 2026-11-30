@@ -5,7 +5,7 @@ import type { Answers, DocFields, DocKind } from './types'
  * pass the checksum only so the app logic can be demonstrated.
  */
 export interface Persona {
-  id: 'A' | 'B' | 'C'
+  id: 'A' | 'B' | 'C' | 'D' | 'E'
   label: string
   story: string
   fields: Record<DocKind, DocFields>
@@ -49,9 +49,35 @@ export const PERSONAS: Persona[] = [
     },
     answers: { claimType: 'final', exitMarked: 'no', bankKycApproved: 'yes' },
   },
+  {
+    id: 'D',
+    label: "Divya — all good",
+    story: "Masked Aadhaar, everything matches. Ready to claim.",
+    fields: {
+      aadhaar: { name: "Divya Natarajan", dob: "1996-11-21", gender: "F", idNumber: "XXXX XXXX 4417" },
+      pan: { name: "DIVYA NATARAJAN", fatherName: "NATARAJAN R", dob: "1996-11-21", idNumber: "AFHPN2207D" },
+      bank: { accountHolder: "DIVYA NATARAJAN", ifsc: "CNRB0004521", accountLast4: "3108" },
+      uan: { name: "DIVYA NATARAJAN", dob: "1996-11-21", gender: "F", uan: "101234567890", aadhaarLast4: "4417", bankLast4: "3108", bankIfsc: "CNRB0004521" },
+    },
+    answers: { claimType: "final", exitMarked: "yes", bankKycApproved: "yes" },
+  },
+  {
+    id: 'E',
+    label: "Suresh — wrong Aadhaar linked",
+    story: "EPFO has a different Aadhaar and the wrong gender, and bank KYC is not approved.",
+    fields: {
+      aadhaar: { name: "Suresh Babu", dob: "1985-06-09", gender: "M", idNumber: "6182 4039 7515" },
+      pan: { name: "SURESH BABU", fatherName: "BABU K", dob: "1985-06-09", idNumber: "BKVPB6650H" },
+      bank: { accountHolder: "SURESH BABU", ifsc: "UBIN0538211", accountLast4: "9054" },
+      uan: { name: "SURESH BABU", dob: "1985-06-09", gender: "F", uan: "100777888999", aadhaarLast4: "1846", bankLast4: "9054", bankIfsc: "UBIN0538211" },
+    },
+    answers: { claimType: "final", exitMarked: "yes", bankKycApproved: "no" },
+  },
 ]
 
 export const specimenUrl = (p: Persona['id'], k: DocKind) => `/specimens/${p}-${k}.jpg`
 
 /** Portrait of the fictional sample worker (illustration or generated photo). */
-export const personUrl = (p: Persona["id"]) => `/people/${p}.jpg`
+const PHOTO = new Set<Persona['id']>(['A', 'B', 'C'])
+/** Generated photo for the first three workers; drawn portrait for the rest. */
+export const personUrl = (p: Persona['id']) => (PHOTO.has(p) ? `/people/${p}.jpg` : `/people/${p}.svg`)

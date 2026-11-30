@@ -20,7 +20,7 @@ const COLS: { key: DocKind; label: string }[] = [
 export function ScoreRing({ score, ready }: { score: number; ready: boolean }) {
   const r = 52
   const c = 2 * Math.PI * r
-  const color = ready ? (score === 100 ? '#059669' : '#d97706') : '#e11d48'
+  const color = ready ? (score === 100 ? '#138808' : '#e57c10') : '#e11d48'
   return (
     <div className="relative size-32 shrink-0 md:size-36">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90">

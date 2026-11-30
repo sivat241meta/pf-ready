@@ -21,7 +21,7 @@ export function ProofCard({ docs, photos, onOpen }: { docs: Partial<Record<DocKi
   const noPhoto = photos.count === 0 || r.largest < photos.bytes / Math.max(1, photos.count) / 2
   return (
     <div className={cx('rise relative overflow-hidden rounded-2xl p-6 text-white md:p-8', clean ? 'bg-zinc-900' : 'bg-rose-900')}>
-      <div className="pointer-events-none absolute inset-0 opacity-50 [background:radial-gradient(500px_220px_at_10%_0%,#059669_0%,transparent_60%),radial-gradient(500px_220px_at_100%_100%,#2563eb_0%,transparent_60%)]" />
+      <div className="pointer-events-none absolute inset-0 opacity-50 [background:radial-gradient(500px_220px_at_10%_0%,#138808_0%,transparent_60%),radial-gradient(500px_220px_at_100%_100%,#ff9933_0%,transparent_60%)]" />
       <div className="relative grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
         <div className="flex items-center gap-4">
           <div className="display text-[72px] leading-none text-emerald-400 md:text-[88px]">{r.totalFound}</div>
@@ -98,10 +98,10 @@ export function NetSection({ docs }: { docs: Partial<Record<DocKind, DocEntry>> 
         <>
           <div className="mt-3 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Where requests went</div>
           <ul className="mt-1 space-y-1">
-            {r.hosts.map((h) => (
+            {[...r.hosts].sort((a, b) => a.host.localeCompare(b.host)).map((h) => (
               <li key={h.host} className="flex items-center justify-between gap-2 text-[12px]">
                 <span className="truncate font-mono text-zinc-700">{h.host}</span>
-                <span className="shrink-0 text-zinc-500">
+                <span className="shrink-0 font-mono tabular-nums text-zinc-500">
                   {h.requests} · {kb(h.bytes)}
                 </span>
               </li>

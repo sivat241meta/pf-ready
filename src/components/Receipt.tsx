@@ -1,6 +1,6 @@
-import { useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import { counts, getSteps, subscribe } from '../lib/receipt'
-import { CloudIcon, GearIcon, LockIcon, PenIcon, cx } from './ui'
+import { CloudIcon, CrossIcon, GearIcon, LockIcon, PenIcon, cx } from './ui'
 
 const ICON = { on_device: <LockIcon />, in_cloud: <CloudIcon />, code: <GearIcon />, manual: <PenIcon /> }
 const TONE = {
@@ -37,49 +37,78 @@ export function ReceiptDrawer({ open, onClose, children }: { open: boolean; onCl
   const steps = useReceipt()
   const c = counts(steps)
   const payloads = steps.filter((s) => s.payload)
+
+  // Lock the page behind while open (no jump: html keeps a stable scrollbar gutter), close on Escape.
+  // onClose lives in a ref so live receipt updates never re-run this effect (that caused a flicker).
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
+  useEffect(() => {
+    if (!open) return
+    const html = document.documentElement
+    const prev = html.style.overflow
+    html.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current()
+    addEventListener('keydown', onKey)
+    return () => {
+      html.style.overflow = prev
+      removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
   return (
-    <div className={cx('fixed inset-0 z-50 transition', open ? 'pointer-events-auto' : 'pointer-events-none')} aria-hidden={!open}>
-      <div className={cx('absolute inset-0 bg-zinc-900/30 backdrop-blur-[2px] transition-opacity', open ? 'opacity-100' : 'opacity-0')} onClick={onClose} />
+    <div className={cx('fixed inset-0 z-50', open ? 'pointer-events-auto' : 'pointer-events-none')} aria-hidden={!open}>
+      <div className={cx('absolute inset-0 bg-zinc-900/40 backdrop-blur-[2px] transition-opacity duration-300', open ? 'opacity-100' : 'opacity-0')} onClick={onClose} />
       <aside
         role="dialog"
+        aria-modal="true"
         aria-label="Privacy receipt"
         className={cx(
-          'absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white transition-[translate,transform,visibility] duration-300',
-          open ? 'translate-x-0 shadow-2xl' : 'invisible translate-x-full',
+          'absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-3xl bg-white shadow-2xl transition-[translate,transform,visibility] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] will-change-transform',
+          'sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:max-h-none sm:w-[440px] sm:rounded-none sm:rounded-l-3xl',
+          open ? 'translate-y-0 sm:translate-x-0' : 'invisible translate-y-full sm:translate-x-full sm:translate-y-0',
         )}
       >
-        <div className="flex items-start justify-between border-b border-zinc-100 px-6 pb-5 pt-[max(20px,env(safe-area-inset-top))]">
-          <div>
-            <h2 className="display text-xl text-zinc-900">Privacy receipt</h2>
-            <p className="text-xs text-zinc-500">Where every step of this check ran.</p>
+        <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-zinc-200 sm:hidden" aria-hidden />
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-zinc-100 px-5 py-4 sm:px-6 sm:pt-[max(20px,env(safe-area-inset-top))]">
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-50 p-2 text-emerald-700 ring-1 ring-emerald-200">
+              <LockIcon />
+            </span>
+            <div>
+              <h2 className="display text-lg leading-tight text-zinc-900">Privacy receipt</h2>
+              <p className="text-xs text-zinc-500">Where every step of this check ran</p>
+            </div>
           </div>
-          <button onClick={onClose} className="rounded-lg px-2 py-1 text-sm font-semibold text-zinc-500 hover:bg-zinc-100">
-            Close
+          <button onClick={onClose} aria-label="Close" className="flex size-9 items-center justify-center rounded-full text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900">
+            <span className="size-5">
+              <CrossIcon />
+            </span>
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 px-6 py-5">
-          <Stat n={c.onDevice} label="On this device" tone="text-emerald-700" />
-          <Stat n={c.cloud} label="Cloud calls" tone="text-blue-700" />
-          <Stat n={c.personalFieldsToCloud} label="Personal fields sent" tone="text-emerald-700" />
-        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(24px,env(safe-area-inset-bottom))] sm:px-6">
+          <div className="grid grid-cols-3 gap-2 py-4">
+            <Stat n={c.onDevice} label="On this device" tone="text-emerald-700" />
+            <Stat n={c.cloud} label="Cloud calls" tone="text-blue-700" />
+            <Stat n={c.personalFieldsToCloud} label="Personal fields sent" tone="text-emerald-700" />
+          </div>
 
-        <div className="flex-1 overflow-y-auto px-6 pb-6">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400">Steps</h3>
           {steps.length === 0 ? (
-            <p className="rounded-xl bg-zinc-50 p-4 text-sm text-zinc-500">Nothing has run yet.</p>
+            <p className="mt-2 rounded-xl bg-zinc-50 p-4 text-sm text-zinc-500">Nothing has run yet.</p>
           ) : (
-            <ol className="relative space-y-3 border-l border-zinc-200 pl-5">
+            <ol className="mt-2 divide-y divide-zinc-100 rounded-xl ring-1 ring-zinc-200">
               {steps.map((s) => (
-                <li key={s.id} className="relative">
-                  <span className={cx('absolute -left-[31px] top-0.5 flex size-5 items-center justify-center rounded-full p-1', TONE[s.source])}>{ICON[s.source]}</span>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-sm font-semibold text-zinc-800">{s.step}</span>
-                    <span className="shrink-0 text-[11px] text-zinc-400">
-                      {NAME[s.source]}
-                      {s.ms ? ` · ${s.ms} ms` : ''}
-                    </span>
-                  </div>
-                  {s.note && <p className="text-xs text-zinc-500">{s.note}</p>}
+                <li key={s.id} className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
+                  <span className={cx('flex size-7 items-center justify-center rounded-lg p-1.5', TONE[s.source])}>{ICON[s.source]}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-semibold text-zinc-800">{s.step}</span>
+                    {s.note && <span className="block truncate text-[11px] text-zinc-500">{s.note}</span>}
+                  </span>
+                  <span className="text-right text-[11px] leading-tight text-zinc-500">
+                    <span className="block font-semibold text-zinc-700">{NAME[s.source]}</span>
+                    {s.ms ? <span className="font-mono tabular-nums">{s.ms < 100 ? `${s.ms} ms` : `${(s.ms / 1000).toFixed(1)} s`}</span> : null}
+                  </span>
                 </li>
               ))}
             </ol>
@@ -87,7 +116,7 @@ export function ReceiptDrawer({ open, onClose, children }: { open: boolean; onCl
 
           <h3 className="mt-6 text-xs font-bold uppercase tracking-wider text-zinc-400">Exactly what the cloud saw</h3>
           {payloads.length === 0 ? (
-            <p className="mt-2 rounded-xl bg-zinc-50 p-3 text-xs text-zinc-500">Nothing. Every step so far ran on this laptop or in code.</p>
+            <p className="mt-2 rounded-xl bg-zinc-50 p-3 text-xs text-zinc-500">Nothing. Every step so far ran on this device or in code.</p>
           ) : (
             payloads.map((p) => (
               <pre key={p.id} className="mt-2 overflow-x-auto rounded-xl bg-zinc-900 p-3 text-[11px] leading-relaxed text-emerald-300">

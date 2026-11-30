@@ -15,7 +15,6 @@ import {
   LangIcon,
   LaptopIcon,
   LockIcon,
-  PhoneIcon,
   SourceBadge,
   SparkIcon,
   UserIcon,
@@ -24,6 +23,8 @@ import {
   PlayDot,
   CloudIcon,
   LogoMark,
+  AndroidIcon,
+  AppleIcon,
 } from "./ui";
 
 const REPO = "https://github.com/sivat241meta/pf-ready";
@@ -127,7 +128,7 @@ function Hero({
             className="group mt-6 flex items-center gap-3 text-left"
           >
             <span className="flex -space-x-2.5">
-              {PERSONAS.map((p) => (
+              {PERSONAS.slice(0, 3).map((p) => (
                 <img
                   key={p.id}
                   src={personUrl(p.id)}
@@ -137,26 +138,17 @@ function Hero({
               ))}
             </span>
             <span className="text-sm leading-snug text-zinc-600">
-              <b className="text-zinc-900">Meena, Arun and Karthik</b> are
-              waiting.
+              <b className="text-zinc-900">Meena, Arun, Karthik</b> and 2 more
+              are waiting.
               <br className="hidden sm:block" /> Try a sample worker in 30
               seconds →
             </span>
           </button>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
             <span>Free · no sign-up · works on</span>
-            <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <span className="size-4">
-                <LaptopIcon />
-              </span>
-              Laptop
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-semibold text-emerald-700 ring-1 ring-emerald-200">
-              <span className="size-4">
-                <PhoneIcon />
-              </span>
-              Phone
-            </span>
+            <PlatformChip icon={<LaptopIcon />} label="Laptop · Chrome" />
+            <PlatformChip icon={<AndroidIcon />} label="Android" tone="text-[#3ddc84]" />
+            <PlatformChip icon={<AppleIcon />} label="iPhone" tone="text-zinc-900" />
           </div>
         </div>
         <HeroVisual />
@@ -177,6 +169,15 @@ function HeroVisual() {
         </div>
       </div>
     </div>
+  );
+}
+
+function PlatformChip({ icon, label, tone = "text-emerald-700" }: { icon: ReactNode; label: string; tone?: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[13px] font-semibold text-zinc-800 shadow-[0_1px_0_rgba(24,24,27,.04)] ring-1 ring-zinc-200">
+      <span className={cx("size-4", tone)}>{icon}</span>
+      {label}
+    </span>
   );
 }
 
@@ -237,7 +238,7 @@ function StatStrip() {
       "EPFO members who may need to claim",
     ],
     [
-      <CountUp key="b" to={5} prefix="1 in " ms={900} />,
+      "1 in 5",
       "PF claims still rejected (Jul 2026)",
     ],
     [
@@ -652,6 +653,8 @@ function Orbit() {
 
 // ---------------------------------------------------------------- samples
 
+const ORDER = (['A', 'D', 'B', 'C', 'E'] as const).map((id) => PERSONAS.find((p) => p.id === id)!);
+
 function Samples({ onPersona }: { onPersona: (p: Persona) => void }) {
   const tone: Record<Persona["id"], [string, string, string]> = {
     A: [
@@ -669,17 +672,27 @@ function Samples({ onPersona }: { onPersona: (p: Persona) => void }) {
       "bg-amber-50 text-amber-800",
       "from-amber-500 to-rose-500",
     ],
+    D: [
+      "Ready to claim",
+      "bg-emerald-50 text-emerald-700",
+      "from-emerald-500 to-teal-500",
+    ],
+    E: [
+      "3 problems",
+      "bg-rose-50 text-rose-700",
+      "from-rose-500 to-amber-500",
+    ],
   };
   return (
     <section id="samples" className="scroll-mt-24 pt-20 md:pt-28">
       <SectionTitle
         eyebrow="Try it in 30 seconds"
-        sub="Three fictional workers with SPECIMEN documents. Pick one and watch the whole check run."
-        title="Meet three workers."
-        accent="One is ready."
+        sub="Five fictional workers with SPECIMEN documents: two whose records all match, three with different problems. Pick one and watch the whole check run."
+        title="Meet five workers."
+        accent="Two are ready."
       />
-      <div className="mt-10 grid gap-4 md:grid-cols-3">
-        {PERSONAS.map((p, i) => {
+      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {ORDER.map((p, i) => {
           const [name, short] = p.label.split(" — ");
           const [status, cls] = tone[p.id];
           return (
@@ -751,10 +764,15 @@ function Devices() {
         </Reveal>
         <Reveal delay={120}>
           <DeviceCard
-            icon={<PhoneIcon />}
+            icon={
+              <span className="flex items-center gap-0.5">
+                <span className="size-4 text-[#3ddc84]"><AndroidIcon /></span>
+                <span className="size-4 text-zinc-900"><AppleIcon /></span>
+              </span>
+            }
             photo="/photos/phone.jpg"
             alt="A worker's hands holding a phone above a passbook and an ID card (fictional, AI-generated)"
-            title="Phone · any browser"
+            title="Android & iPhone"
             points={[
               "Type the fields from your documents (about a minute)",
               "The same checks run on your phone; nothing is uploaded",
@@ -799,7 +817,7 @@ function FinalCta({ onBegin }: { onBegin: () => void }) {
   return (
     <Reveal className="pt-20 md:pt-28">
       <div className="relative overflow-hidden rounded-3xl bg-zinc-900 px-6 py-12 text-center md:px-12 md:py-16">
-        <div className="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(600px_300px_at_20%_0%,#059669_0%,transparent_60%),radial-gradient(600px_300px_at_90%_100%,#2563eb_0%,transparent_60%)]" />
+        <div className="pointer-events-none absolute inset-0 opacity-40 [background:radial-gradient(600px_300px_at_15%_0%,#ff9933_0%,transparent_60%),radial-gradient(600px_300px_at_90%_100%,#138808_0%,transparent_60%)]" />
         <div className="relative">
           <h2 className="display text-[32px] leading-[1.08] text-white md:text-[48px]">
             Check before you claim.
