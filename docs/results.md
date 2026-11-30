@@ -8,21 +8,27 @@ Measured on 30 Nov 2026 with **Gemini Nano in Chrome on an Apple-silicon MacBook
 
 | Set | Fields checked (3 runs) | Correct | Accuracy | Avg time per document | Slowest |
 |---|---|---|---|---|---|
-| Clean photos | 162 | 158 | **97.5%** | 2.3 s | 3.8 s |
-| Bad photos | 162 | 161 | **99.4%** | 2.3 s | 3.5 s |
+| Clean photos | 162 | 159 | **98.1%** | 2.4 s | 3.7 s |
+| Bad photos | 162 | 161 | **99.4%** | 2.3 s | 3.7 s |
 
-Per run (clean / bad): 53/54 · 54/54, then 53/54 · 53/54, then 52/54 · 54/54.
+Per run (clean / bad): 52/54 · 54/54, then 53/54 · 54/54, then 54/54 · 53/54.
 
-**All 5 misses were a dropped repeated character:**
-- `8765 4321 0988` read as 11 digits (3 of 3 runs, the same card)
-- IFSC `HDFC0002211` read as `HDFC000211` (1 run)
-- PAN `BQXPP4821L` read as `BQXP4821L` (1 run, bad photo)
+**All 4 misses were one digit of an IFSC code** (`HDFC0002211` read as `HDFC0002111` three times, `IOBA0000912` as `IOBA0000091` once). No Aadhaar, PAN, name or date was missed.
+
+### How the reading works (and a bug a tester found)
+A tester tried a real-format Aadhaar print that shows the front and the back. The back also prints a **16-digit VID** (Virtual ID). Asked for "the 12-digit ID number", Gemini Nano returned the VID. Forcing a 12-digit format made it worse: it invented numbers. What works is **AI reads, code decides**:
+
+- The model lists **every number printed as three groups of four digits** (constrained decoding makes a 16-digit VID impossible to return).
+- Code (`pickAadhaar` in `src/lib/ai.ts`) picks the one that passes the Aadhaar **Verhoeff checksum** and is printed most often, and drops anything that is part of a VID.
+- Names must be English letters (the card also prints the name in Marathi), and PAN, IFSC, UAN and last-4 fields have fixed formats.
+
+On that card the fixed version read the Aadhaar number, English name, date of birth and gender correctly in **6 of 6 runs** (before: the VID every time). The card itself is not in this repository.
 
 **Why a misread can't silently pass a claim:**
 - Every extracted value is shown to the user in an editable field before the check runs.
-- Each of the misses above breaks a format rule in code: an Aadhaar must have 12 digits and pass the Verhoeff checksum, an IFSC has 11 characters, and a PAN has 10. So the app flags the field ("re-check this number") instead of passing it.
-- Numbers are also cross-checked across documents, so a misread last-4 turns a row red: a false *alarm* you can correct, never a false *pass*.
+- The IFSC is cross-checked between the passbook and the UAN profile, so a misread IFSC turns the bank row red ("will be rejected"): a false *alarm* the user can correct, never a false *pass*. The same goes for the last-4 digits.
+- Aadhaar numbers must pass the Verhoeff checksum, and PAN and IFSC must match their formats.
 
-**Not measured:** real phone photos of real documents (we use only fictional specimens), and documents with no English text (Gemini Nano on the web does not read Tamil).
+**Not measured at scale:** real phone photos of real documents (apart from the one tester card above), and documents with no English text (Gemini Nano on the web does not read Tamil).
 
-An earlier, simpler specimen set (plain cards, same people) scored 100% clean and 92.6% on bad photos in a single run. The numbers above replace it.
+Earlier measurements (simpler cards, no format constraints) were 100% / 92.6% in one run, then 97.5% / 99.4% over three runs. The numbers above replace them.

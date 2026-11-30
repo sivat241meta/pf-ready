@@ -10,7 +10,7 @@ import {
 import type { DocFields, DocKind, Gender, IssueCode, Source } from './types'
 import { FIX_EN, type FixStep, type Lang } from './fixplan'
 import { assertNoPII } from './pii'
-import { toIsoDate } from './validators'
+import { isValidAadhaar, toIsoDate } from './validators'
 import { logStep } from './receipt'
 
 export const CLOUD_MODEL = 'gemini-3.5-flash-lite'
@@ -26,26 +26,86 @@ export const KIND_FIELDS: Record<DocKind, (keyof DocFields)[]> = {
   uan: ['name', 'dob', 'gender', 'uan', 'aadhaarLast4', 'bankLast4', 'bankIfsc'],
 }
 
+/**
+ * Field formats enforced by Chrome's constrained decoding (`responseConstraint`) for numbers
+ * that appear once and have a fixed shape. Empty string = "not readable", so the model never has to guess.
+ * Dates are NOT forced (old cards print only the year). For Aadhaar the model lists every number
+ * printed as three groups of four digits and code picks the right one (see pickAadhaar): asking the
+ * model for "the ID number" directly made it return the 16-digit VID. AI reads, code decides.
+ */
+// Names in English letters only: cards often print the name in Hindi, Marathi or Tamil too, and we compare English.
+const LATIN_NAME = { type: 'string', pattern: "^([A-Za-z][A-Za-z .'-]{0,60})?$" }
+const FIELD_SCHEMA: Partial<Record<string, Record<string, unknown>>> = {
+  name: LATIN_NAME,
+  fatherName: LATIN_NAME,
+  accountHolder: LATIN_NAME,
+  gender: { type: 'string', enum: ['M', 'F', 'T', ''] },
+  ifsc: { type: 'string', pattern: '^([A-Z]{4}0[A-Z0-9]{6})?$' },
+  bankIfsc: { type: 'string', pattern: '^([A-Z]{4}0[A-Z0-9]{6})?$' },
+  accountLast4: { type: 'string', pattern: '^([0-9]{4})?$' },
+  aadhaarLast4: { type: 'string', pattern: '^([0-9]{4})?$' },
+  bankLast4: { type: 'string', pattern: '^([0-9]{4})?$' },
+  uan: { type: 'string', pattern: '^([0-9]{12})?$' },
+  // Every number printed as three groups of four digits. The pattern rules out the 16-digit VID;
+  // code then picks the Aadhaar (checksum + how often it is printed).
+  groups: { type: 'array', items: { type: 'string', pattern: '^[0-9X]{4} [0-9X]{4} [0-9]{4}$' } },
+}
+const ID_SCHEMA: Partial<Record<DocKind, Record<string, unknown>>> = {
+  pan: { type: 'string', pattern: '^([A-Z]{5}[0-9]{4}[A-Z])?$' },
+}
+const SCHEMA_KEYS: Record<DocKind, string[]> = {
+  aadhaar: ['name', 'dob', 'gender', 'groups'],
+  pan: KIND_FIELDS.pan,
+  bank: KIND_FIELDS.bank,
+  uan: KIND_FIELDS.uan,
+}
+
 /** JSON schema for Chrome's Prompt API responseConstraint — one per document type. */
 export function extractSchema(kind: DocKind) {
-  const keys = KIND_FIELDS[kind]
+  const keys = SCHEMA_KEYS[kind]
   return {
     type: 'object',
-    properties: Object.fromEntries(keys.map((k) => [k, { type: 'string' }])),
+    properties: Object.fromEntries(keys.map((k) => [k, (k === 'idNumber' ? ID_SCHEMA[kind] : FIELD_SCHEMA[k]) ?? { type: 'string' }])),
     required: [...keys],
     additionalProperties: false,
   }
 }
 
+/**
+ * Pick the 12-digit Aadhaar number from the lines the model copied. Skips lines labelled VID,
+ * enrolment, PIN or phone, and any 12 digits that are part of a longer number (a 16-digit VID).
+ * Prefers a number that passes the Verhoeff checksum, then a masked one, then the most repeated.
+ * A number that fails the checksum is still returned, so the user sees it and the rules flag it.
+ */
+export function pickAadhaar(lines: unknown, direct?: unknown): string | undefined {
+  const all = [...(Array.isArray(lines) ? lines : []), ...(typeof direct === 'string' ? [direct] : [])].filter((x): x is string => typeof x === 'string')
+  if (!all.length) return undefined
+  // Digits of every VID-like number (16 digits) seen anywhere: an "Aadhaar" inside one is really the VID.
+  const vids = all.flatMap((l) => [...l.replace(/[ -]/g, '').matchAll(/\d{16}/g)].map((m) => m[0]))
+  const seen = new Map<string, number>()
+  const re = /(?<![0-9X][ -]?)([0-9X]{4})[ -]?([0-9X]{4})[ -]?([0-9]{4})(?![ -]?[0-9])/g
+  for (const raw of all) {
+    const line = raw.toUpperCase()
+    if (/\bVID\b|VIRTUAL|ENROL|\bPIN\b|PINCODE|MOBILE|PHONE|\bTEL\b/.test(line)) continue
+    for (const m of line.matchAll(re)) {
+      const v = `${m[1]} ${m[2]} ${m[3]}`
+      if (vids.some((d) => d.includes(v.replace(/ /g, '')))) continue
+      seen.set(v, (seen.get(v) ?? 0) + 1)
+    }
+  }
+  const score = (v: string, n: number) => (isValidAadhaar(v) ? 100 : v.includes('X') ? 50 : 0) + n
+  return [...seen.entries()].sort((a, b) => score(b[0], b[1]) - score(a[0], a[1]))[0]?.[0]
+}
+
 export const EXTRACT_PROMPT: Record<DocKind, string> = {
   aadhaar:
-    'This image is an identity card. Read only what is printed in English. Return JSON. name: the holder name in English. dob: date of birth exactly as printed (DD/MM/YYYY). gender: M, F or T. idNumber: the 12-digit number, keep X characters if it is masked. Leave every other field as an empty string. Never guess a value you cannot read.',
+    'This image is an Indian identity card (it may show the front and back, and other languages). Return JSON. name: the holder name in English letters. dob: date of birth as printed (DD/MM/YYYY). gender: M, F or T. groups: every number printed on the card as exactly three groups of four digits, like 1234 5678 9012, copied exactly; do not include numbers made of four groups. Use an empty string for anything you cannot read. Never guess.',
   pan:
     'This image is a tax ID card. Read only what is printed in English. Return JSON. name: the holder name. fatherName: the father name. dob: date of birth as printed (DD/MM/YYYY). idNumber: the 10-character ID made of 5 letters, 4 digits, 1 letter. Leave every other field as an empty string. Never guess.',
   bank:
-    'This image is a bank passbook page or cheque. Return JSON. accountHolder: the account holder name. ifsc: the 11-character IFSC code. accountLast4: only the last 4 digits of the account number. Leave every other field as an empty string. Never guess.',
+    'This image is a bank passbook page or cheque. Return JSON. accountHolder: the account holder name. ifsc: the 11-character IFSC code (4 letters, a zero, then 6 letters or digits). accountLast4: only the last 4 digits of the account number, not of the customer ID or CIF number. Use an empty string for anything you cannot read. Never guess.',
   uan:
-    'This image is a screenshot of a provident fund member profile page. Return JSON. name, dob (DD/MM/YYYY), gender (M, F or T), uan (12 digits), aadhaarLast4 (last 4 digits of the linked Aadhaar), bankLast4 (last 4 digits of the bank account), bankIfsc (IFSC code). Leave every other field as an empty string. Never guess.',
+    'This image is a screenshot of a provident fund member profile or KYC page. Return JSON. name, dob (DD/MM/YYYY), gender (M, F or T), uan (the 12-digit UAN), aadhaarLast4 (last 4 digits of the linked Aadhaar, which may be masked like XXXXXXXX1234), bankLast4 (last 4 digits of the bank account), bankIfsc (IFSC code). Use an empty string for anything you cannot read. Never guess.',
 }
 
 export interface Models {
@@ -126,6 +186,12 @@ export function parseFields(raw: string, kind: DocKind): DocFields {
     return typeof v === 'string' && v.trim() ? v.trim() : undefined
   }
   const f: DocFields = {}
+  if (kind === 'aadhaar') {
+    // AI reads, code decides: the model copies every 4-4-4 number it sees; code picks the Aadhaar.
+    const picked = pickAadhaar(o.groups, o.idNumber)
+    if (picked) o.idNumber = picked
+    else delete o.idNumber
+  }
   for (const k of KIND_FIELDS[kind]) {
     const v = s(k)
     if (v === undefined) continue

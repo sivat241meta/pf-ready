@@ -87,7 +87,7 @@ npm test                     # 25+ unit tests: rules, PII guard, AI parsing
 Everything in this repository was written during the #BuildHybridAI submission period (Nov 2026). No pre-existing project code is reused. The app uses standard open-source libraries (React, Vite, Tailwind, Vitest) and AI coding assistance.
 
 ## Accuracy
-On-device extraction on the specimen set, 3 runs of 24 images: **97.5% of fields on clean photos, 99.4% on deliberately bad photos**, about 2.3 s per document. Every miss was a dropped repeated character that the app's format checks flag. See [docs/results.md](docs/results.md).
+On-device extraction on the specimen set, 3 runs of 24 images: **98.1% of fields on clean photos, 99.4% on deliberately bad photos**, about 2.4 s per document. The only misses were single IFSC digits, which the bank-vs-UAN cross-check flags. Aadhaar cards that also print a 16-digit VID are handled by "AI reads, code decides": the model lists every 4-4-4 number and code picks the one that passes the checksum. See [docs/results.md](docs/results.md).
 
 ## Limits, honestly
 - Gemini Nano runs only in **desktop** Chrome, and on the web it reads English, Japanese, Spanish, German and French. Indian documents usually have English text alongside the local language; Tamil-only fields are typed by hand.

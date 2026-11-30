@@ -9,4 +9,7 @@ it('the misreads seen in the accuracy test are flagged, never passed (docs/resul
   expect(evaluate(c2, PERSONAS[2].answers).findings.map((f) => f.code)).toContain('IFSC_INVALID')
   const b = base(1); b.pan.fields.idNumber = 'BQXP4821L'
   expect(evaluate(b, PERSONAS[1].answers).findings.map((f) => f.code)).toContain('PAN_FORMAT_INVALID')
+  // With formats enforced, an IFSC misread keeps its shape; the bank-vs-UAN cross-check still catches it.
+  const c3 = base(2); c3.bank.fields.ifsc = 'HDFC0002111'
+  expect(evaluate(c3, PERSONAS[2].answers).findings.map((f) => f.code)).toContain('BANK_ACCOUNT_MISMATCH')
 })
