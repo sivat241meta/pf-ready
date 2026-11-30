@@ -393,7 +393,7 @@ function NanoPill({ status, progress, hasFirebase, online }: { status: NanoStatu
         ? 'On-device AI ready'
         : status === 'downloadable' || status === 'downloading'
           ? 'On-device AI: download on start'
-          : 'No on-device AI · type fields'
+          : 'Text scanner on this device'
   return (
     <div className="hidden items-center gap-2 xl:flex">
       {!online && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800">Offline</span>}
