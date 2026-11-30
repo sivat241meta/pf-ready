@@ -17,7 +17,7 @@ const SCENES = [
 ] as const
 const TICK = 50
 
-export function HeroDemo() {
+export function HeroDemo({ framed = true }: { framed?: boolean }) {
   const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const [{ scene, local }, setPos] = useState({ scene: reduced ? 2 : 0, local: reduced ? 99999 : 0 })
   const [playing, setPlaying] = useState(!reduced)
@@ -50,8 +50,8 @@ export function HeroDemo() {
   const s = SCENES[scene]
 
   return (
-    <div ref={box} className="rise-2 relative mx-auto w-full min-w-0 max-w-[580px] lg:mx-0">
-      <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] bg-gradient-to-br from-emerald-100 via-teal-50 to-blue-100 opacity-80 blur-2xl" />
+    <div ref={box} className={cx('relative w-full min-w-0', framed && 'rise-2 mx-auto max-w-[580px] lg:mx-0')}>
+      {framed && <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] bg-gradient-to-br from-emerald-100 via-teal-50 to-blue-100 opacity-80 blur-2xl" />}
       <div className="shot-frame overflow-hidden rounded-2xl bg-white ring-1 ring-zinc-900/10">
         {/* window bar */}
         <div className="flex items-center gap-1.5 border-b border-zinc-100 bg-zinc-50 px-4 py-2.5">

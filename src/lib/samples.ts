@@ -54,4 +54,4 @@ export const PERSONAS: Persona[] = [
 export const specimenUrl = (p: Persona['id'], k: DocKind) => `/specimens/${p}-${k}.jpg`
 
 /** Portrait of the fictional sample worker (illustration or generated photo). */
-export const personUrl = (p: Persona['id']) => `/people/${p}.svg`
+export const personUrl = (p: Persona["id"]) => `/people/${p}.jpg`

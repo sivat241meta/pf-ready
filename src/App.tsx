@@ -335,7 +335,7 @@ export default function App() {
             <Logo />
           </div>
           <span className="max-w-xl leading-relaxed">
-            An independent tool, not affiliated with EPFO, UIDAI or the Income Tax Department. Always confirm on the official portal. All sample people and documents are fictional.
+            An independent tool, not affiliated with EPFO, UIDAI or the Income Tax Department. Always confirm on the official portal. All sample people and documents are fictional; photos are AI-generated with Gemini.
           </span>
           <div className="flex items-center gap-4">
             <a href={REPO} target="_blank" rel="noreferrer" className="font-semibold text-zinc-700 hover:text-zinc-900">

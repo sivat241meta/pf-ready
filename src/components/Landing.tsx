@@ -36,6 +36,7 @@ export function Landing({
     <>
       <Hero onBegin={onBegin} onSample={() => onPersona(PERSONAS[1])} />
       <StatStrip />
+      <Story onBegin={onBegin} />
       <HowItWorks />
       <WhereItRuns />
       <Samples onPersona={onPersona} />
@@ -159,9 +160,24 @@ function Hero({
             </span>
           </div>
         </div>
-        <HeroDemo />
+        <HeroVisual />
       </div>
     </section>
+  );
+}
+
+/** The live product demo, with Arun (fictional, AI-generated photo) telling why it matters. */
+function HeroVisual() {
+  return (
+    <div className="relative mx-auto w-full min-w-0 max-w-[580px] pt-10 lg:mx-0 lg:pt-6">
+      <HeroDemo />
+      <div className="pop absolute -top-1 right-2 z-20 flex max-w-[300px] items-center gap-2.5 rounded-2xl bg-white py-2 pl-2 pr-3.5 shadow-[0_14px_34px_-12px_rgba(24,24,27,.4)] ring-1 ring-zinc-200 [animation-delay:700ms] sm:-right-6 lg:-top-6">
+        <img src="/people/B.jpg" alt="Arun, a fictional sample worker" className="size-11 shrink-0 rounded-full object-cover object-top ring-2 ring-white" />
+        <div className="text-[12px] leading-snug text-zinc-700">
+          <span className="font-bold text-zinc-900">Arun, 35:</span> “My claim came back for a swapped birth date.”
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -250,6 +266,54 @@ function StatStrip() {
             </div>
           </div>
         ))}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- story
+
+function Story({ onBegin }: { onBegin: () => void }) {
+  return (
+    <section className="pt-20 md:pt-28">
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
+        <Reveal>
+          <div className="relative">
+            <img src="/photos/hero-wide.jpg" alt="Arun, a fictional factory supervisor, at his desk at home with his laptop, passbook and ID card" className="aspect-[16/10] w-full rounded-[28px] object-cover shadow-[0_30px_70px_-30px_rgba(24,24,27,.45)]" />
+            <div className="absolute -bottom-5 left-5 flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg ring-1 ring-zinc-200">
+              <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500 p-1.5 text-white">
+                <CheckIcon />
+              </span>
+              <span className="text-[13px] font-semibold text-zinc-800">Caught before filing · 30 seconds</span>
+            </div>
+          </div>
+        </Reveal>
+        <Reveal delay={120}>
+          <div className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Why it matters</div>
+          <h2 className="display mt-3 text-[32px] leading-[1.08] text-zinc-900 md:text-[42px]">
+            Arun's claim came back. <span className="grad-text">For a date typo.</span>
+          </h2>
+          <p className="mt-4 text-[16px] leading-relaxed text-zinc-600">
+            A PF withdrawal is often the money a worker needs between jobs, for a wedding or a hospital bill. EPFO tells you about a mismatch only <b className="text-zinc-900">after</b> the claim fails, and fixing it through the employer can take weeks.
+          </p>
+          <ul className="mt-5 space-y-2.5">
+            {[
+              "Day and month swapped between Aadhaar and EPFO",
+              "An initial written differently, or a bank account in another name",
+              "Exit date not marked, or bank KYC not approved",
+            ].map((t) => (
+              <li key={t} className="flex gap-2.5 text-[15px] text-zinc-700">
+                <span className="mt-1 size-4 shrink-0 text-rose-500">
+                  <CrossIcon />
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
+          <Button onClick={onBegin} className="mt-7 px-6 py-3.5 text-base">
+            Check yours in 30 seconds <ArrowRight />
+          </Button>
+        </Reveal>
       </div>
     </section>
   );
@@ -559,21 +623,25 @@ function Devices() {
       >
         Your laptop reads. <span className="grad-text">Your phone checks.</span>
       </SectionTitle>
-      <div className="mt-10 grid gap-4 md:grid-cols-2">
+      <div className="mt-10 grid gap-5 md:grid-cols-2">
         <Reveal>
           <DeviceCard
             icon={<LaptopIcon />}
+            photo="/photos/helpdesk.jpg"
+            alt="A help-centre operator using a laptop to help an older worker with his documents (fictional, AI-generated)"
             title="Laptop · Chrome"
             points={[
               "Gemini Nano reads all four photos on the laptop (~2 s each)",
               "Checks, score and English plan work offline",
-              "Best for help desks and e-Sevai centres",
+              "Built for help desks and e-Sevai centres that file for workers",
             ]}
           />
         </Reveal>
         <Reveal delay={120}>
           <DeviceCard
             icon={<PhoneIcon />}
+            photo="/photos/phone.jpg"
+            alt="A worker's hands holding a phone above a passbook and an ID card (fictional, AI-generated)"
             title="Phone · any browser"
             points={[
               "Type the fields from your documents (about a minute)",
@@ -587,33 +655,28 @@ function Devices() {
   );
 }
 
-function DeviceCard({
-  icon,
-  title,
-  points,
-}: {
-  icon: ReactNode;
-  title: string;
-  points: string[];
-}) {
+function DeviceCard({ icon, title, points, photo, alt }: { icon: ReactNode; title: string; points: string[]; photo: string; alt: string }) {
   return (
-    <div className="rounded-2xl bg-gradient-to-br from-zinc-50 to-white p-6 ring-1 ring-zinc-200">
-      <div className="flex items-center gap-3">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-white p-2 text-emerald-700 ring-1 ring-zinc-200">
-          {icon}
-        </span>
-        <h3 className="display text-xl text-zinc-900">{title}</h3>
+    <div className="group h-full overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-50 to-white ring-1 ring-zinc-200">
+      <div className="overflow-hidden">
+        <img src={photo} alt={alt} loading="lazy" className="aspect-[16/9] w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
       </div>
-      <ul className="mt-5 space-y-2.5">
-        {points.map((p) => (
-          <li key={p} className="flex gap-2.5 text-[15px] text-zinc-700">
-            <span className="mt-1 size-4 shrink-0 text-emerald-600">
-              <CheckIcon />
-            </span>
-            {p}
-          </li>
-        ))}
-      </ul>
+      <div className="p-6">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-white p-2 text-emerald-700 ring-1 ring-zinc-200">{icon}</span>
+          <h3 className="display text-xl text-zinc-900">{title}</h3>
+        </div>
+        <ul className="mt-5 space-y-2.5">
+          {points.map((p) => (
+            <li key={p} className="flex gap-2.5 text-[15px] text-zinc-700">
+              <span className="mt-1 size-4 shrink-0 text-emerald-600">
+                <CheckIcon />
+              </span>
+              {p}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
