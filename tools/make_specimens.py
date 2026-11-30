@@ -164,31 +164,73 @@ def field(label: str, value: str, big: bool = False) -> str:
 
 # ------------------------------------------------------------------ documents
 
-def national_id(p, face):
-    a = p["fields"]["aadhaar"]
-    body = f"""
-<div style="position:relative;width:920px;height:580px;border-radius:28px;overflow:hidden;background:linear-gradient(135deg,#ffffff 0%,#f0fdf9 55%,#e0f2fe 100%);box-shadow:0 24px 60px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.12)">
-  {guilloche('#0d9488', .16)}
-  <div style="position:relative;height:104px;background:linear-gradient(90deg,#065f46,#0d9488 60%,#0e7490);display:flex;align-items:center;gap:18px;padding:0 34px;color:#fff">
-    <div style="width:58px;height:58px;border-radius:50%;border:3px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font:800 20px {FONT}">ID</div>
-    <div><div style="font:800 30px {FONT};letter-spacing:.5px">DEMO NATIONAL ID</div><div style="font:500 15px {FONT};opacity:.85;margin-top:4px">Specimen identity card · for software testing only</div></div>
+HINDI_NAME = {"A": "मीना राघवन", "B": "अरुण प्रकाश", "C": "कार्तिक रामासामी", "D": "दिव्या नटराजन", "E": "सुरेश बाबू"}
+ADDRESS = {
+    "A": ("12, 3rd Cross Street, Demo Nagar", "Specimen Town, Chennai, Tamil Nadu"),
+    "B": ("48, Lake View Road, Sample Colony", "Specimen Town, Chennai, Tamil Nadu"),
+    "C": ("7, Mill Street, Test Layout", "Specimen Town, Coimbatore, Tamil Nadu"),
+    "D": ("21, Temple Road, Demo Gardens", "Specimen Town, Madurai, Tamil Nadu"),
+    "E": ("3, Station Road, Sample Nagar", "Specimen Town, Salem, Tamil Nadu"),
+}
+GENDER_BI = {"M": "पुरुष / MALE", "F": "महिला / FEMALE", "T": "ट्रांसजेंडर / TRANSGENDER"}
+
+
+def vid_for(p) -> str:
+    """Fictional 16-digit Virtual ID printed on the back (the real-world 'VID trap')."""
+    d = str(int(hashlib.sha256(("vid" + p["id"]).encode()).hexdigest(), 16))[:16]
+    d = ("9" + d)[:16]
+    return " ".join(d[i:i + 4] for i in range(0, 16, 4))
+
+
+def id_side(inner: str) -> str:
+    return f"""<div style="position:relative;width:860px;height:500px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#ffffff 0%,#f6fbf8 60%,#eef6fb 100%);box-shadow:0 18px 40px rgba(0,0,0,.22),0 2px 5px rgba(0,0,0,.12)">
+  {guilloche('#0d9488', .12, 860, 500)}
+  <div style="position:relative;height:74px;display:flex;align-items:center;gap:14px;padding:0 28px;border-bottom:3px solid #0d9488;background:linear-gradient(90deg,rgba(13,148,136,.10),rgba(255,255,255,0))">
+    <div style="width:44px;height:44px;border-radius:50%;border:2.5px solid #0d9488;display:flex;align-items:center;justify-content:center;font:800 15px {FONT};color:#0d9488">ID</div>
+    <div><div style="font:800 23px {FONT};color:#0b3b36;letter-spacing:.4px">DEMO NATIONAL ID</div><div style="font:600 14px {FONT};color:#3f5f5b;margin-top:2px">डेमो पहचान पत्र · specimen for software testing</div></div>
   </div>
-  {STAMP}{WATERMARK}
-  <div style="position:relative;display:flex;gap:40px;padding:34px 40px 0">
-    <div style="width:200px;height:240px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(0,0,0,.18);flex-shrink:0"><img src="{face}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"></div>
-    <div style="flex:1;padding-top:6px">
-      {field("Name", a["name"])}
-      {field("Date of Birth", dmy(a["dob"]))}
-      {field("Gender", gender_word(a["gender"]))}
-    </div>
-    <div style="align-self:flex-end;margin-bottom:6px">{qr(a["idNumber"])}</div>
-  </div>
-  <div style="position:absolute;left:0;right:0;bottom:0;height:92px;background:rgba(6,95,70,.06);border-top:2px dashed rgba(13,148,136,.35);display:flex;align-items:center;justify-content:center;gap:22px">
-    <span class="lab" style="font-size:14px">ID Number</span>
-    <span style="font:800 40px {FONT};letter-spacing:2px;word-spacing:14px;color:#0b1220">{html.escape(a["idNumber"])}</span>
-  </div>
+  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 110px {FONT};color:rgba(185,28,28,.10);transform:rotate(-17deg);letter-spacing:10px;z-index:4;pointer-events:none">SPECIMEN</div>
+  {inner}
 </div>"""
-    return page(body, 1000, 640, photo=True, tilt=-2.2)
+
+
+def national_id(p, face):
+    """Front and back printed together, like a typical home print of an ID letter: bilingual labels,
+    the 12-digit number on both sides, address, QR-style block and a 16-digit VID on the back.
+    Deliberately NOT a copy of any real document: no emblem, no government or agency name or logo."""
+    a = p["fields"]["aadhaar"]
+    num = html.escape(a["idNumber"])
+    line1, line2 = ADDRESS[p["id"]]
+    front = id_side(f"""
+  <div style="position:absolute;right:20px;top:86px;font:700 12px/1 {FONT};color:#b91c1c;border:2px solid #b91c1c;padding:5px 8px;border-radius:6px;transform:rotate(3deg);background:rgba(255,255,255,.85);z-index:5">SPECIMEN — NOT A REAL DOCUMENT</div>
+  <div style="position:relative;display:flex;gap:34px;padding:30px 34px 0">
+    <div style="width:170px;height:206px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 5px 14px rgba(0,0,0,.18);flex-shrink:0"><img src="{face}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"></div>
+    <div style="padding-top:8px;font-family:{FONT};color:#0b1220">
+      <div style="font:600 21px {FONT};color:#334155">{HINDI_NAME[p["id"]]}</div>
+      <div style="font:800 26px {FONT};margin-top:4px">{html.escape(a["name"])}</div>
+      <div style="font:600 20px {FONT};margin-top:16px">जन्म तिथि / DOB: <b>{dmy(a["dob"])}</b></div>
+      <div style="font:700 20px {FONT};margin-top:10px">{GENDER_BI[a["gender"]]}</div>
+    </div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center">
+    <div style="font:800 40px {FONT};letter-spacing:2px;word-spacing:14px;color:#0b1220">{num}</div>
+    <div style="margin:8px auto 0;width:70%;border-top:3px solid #c0392b"></div>
+  </div>""")
+    back = id_side(f"""
+  <div style="position:relative;display:flex;gap:30px;padding:26px 34px 0">
+    <div style="flex:1;font-family:{FONT};color:#0b1220">
+      <div style="font:700 15px {FONT};color:#475569">पता / Address:</div>
+      <div style="font:600 19px/1.45 {FONT};margin-top:6px">{html.escape(line1)},<br>{html.escape(line2)} - 600000</div>
+    </div>
+    <div style="flex-shrink:0;margin-top:2px">{qr("back" + a["idNumber"], 25, 6)}</div>
+  </div>
+  <div style="position:absolute;left:0;right:0;bottom:20px;text-align:center">
+    <div style="font:800 38px {FONT};letter-spacing:2px;word-spacing:14px;color:#0b1220">{num}</div>
+    <div style="margin:6px auto 0;width:70%;border-top:3px solid #c0392b"></div>
+    <div style="font:700 18px {FONT};color:#334155;margin-top:10px;letter-spacing:1px">VID : {vid_for(p)}</div>
+  </div>""")
+    body = f"""<div style="display:flex;flex-direction:column;gap:26px">{front}{back}</div>"""
+    return page(body, 1000, 1180, photo=True, tilt=-1.6)
 
 
 def tax_id(p, face):
@@ -298,7 +340,7 @@ if __name__ == "__main__":
         photo = PEOPLE / f"{p['id']}.jpg"
         import base64
         face = ("data:image/jpeg;base64," + base64.b64encode(photo.read_bytes()).decode()) if photo.exists() else data_uri_svg(svg)
-        render(f"{p['id']}-aadhaar", national_id(p, face), 1000, 640)
+        render(f"{p['id']}-aadhaar", national_id(p, face), 1000, 1180)
         render(f"{p['id']}-pan", tax_id(p, face), 1000, 640)
         render(f"{p['id']}-bank", passbook(p, face), 1000, 660)
         render(f"{p['id']}-uan", member_portal(p, face), 1100, 780)

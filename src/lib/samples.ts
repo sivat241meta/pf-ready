@@ -76,7 +76,7 @@ export const PERSONAS: Persona[] = [
 ]
 
 /** Bump when sample images change, so browsers never show a cached old copy. */
-export const IMG_V = '4'
+export const IMG_V = '5'
 export const img = (path: string) => `${path}?v=${IMG_V}`
 
 export const specimenUrl = (p: Persona['id'], k: DocKind) => img(`/specimens/${p}-${k}.jpg`)
