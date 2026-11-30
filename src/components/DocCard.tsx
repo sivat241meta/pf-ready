@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DocEntry, DocFields, DocKind } from '../lib/types'
 import { formatDob, toIsoDate } from '../lib/validators'
-import { BankIcon, Card, CardIcon, IdIcon, SourceBadge, UploadIcon, UserIcon, cx } from './ui'
+import { fieldHint, type HintField } from '../lib/hints'
+import { CameraModal } from './CameraModal'
+import { BankIcon, CameraIcon, Card, CardIcon, IdIcon, OkCircleIcon, SourceBadge, UploadIcon, UserIcon, WandIcon, WarnCircleIcon, cx } from './ui'
 
 type FieldMeta = { key: keyof DocFields; label: string; placeholder: string; mode?: 'numeric' | 'text'; caps?: boolean }
 
 const DOC_LOOK: Record<DocKind, { icon: React.ReactNode; tone: string }> = {
   aadhaar: { icon: <IdIcon />, tone: 'bg-emerald-500' },
-  pan: { icon: <CardIcon />, tone: 'bg-sky-500' },
-  bank: { icon: <BankIcon />, tone: 'bg-violet-500' },
+  pan: { icon: <CardIcon />, tone: 'bg-blue-600' },
+  bank: { icon: <BankIcon />, tone: 'bg-teal-600' },
   uan: { icon: <UserIcon />, tone: 'bg-amber-500' },
 }
 
@@ -67,18 +69,24 @@ export function DocCard({
   canRead,
   onFile,
   onChange,
+  all,
 }: {
   kind: DocKind
   entry?: DocEntry
   preview?: string
   busy: boolean
   canRead: boolean
-  onFile: (f: File) => void
+  onFile: (f: Blob) => void
   onChange: (fields: DocFields) => void
+  /** All documents, for live cross-checks of name, date of birth and gender. */
+  all?: Partial<Record<DocKind, DocEntry>>
 }) {
   const meta = DOC_META[kind]
   const look = DOC_LOOK[kind]
   const input = useRef<HTMLInputElement>(null)
+  const cam = useRef<HTMLInputElement>(null)
+  const [camOpen, setCamOpen] = useState(false)
+  const closeCam = useCallback(() => setCamOpen(false), [])
   const [drag, setDrag] = useState(false)
   const fields = entry?.fields ?? {}
 
@@ -145,8 +153,8 @@ export function DocCard({
                 <span className="size-7 text-emerald-600">
                   <UploadIcon />
                 </span>
-                <span className="text-sm font-medium">Drop a photo or click</span>
-                <span className="text-[11px] text-zinc-400">PNG or JPG · read on this device</span>
+                <span className="text-sm font-medium">Drop a photo here</span>
+                <span className="text-[11px] text-zinc-400">PNG or JPG · read on this device, never uploaded</span>
               </div>
             ) : (
               <div className="flex items-center gap-3 px-4 text-left text-zinc-500">
@@ -165,10 +173,48 @@ export function DocCard({
             <span className="absolute bottom-2 right-2 rounded-md bg-white/95 px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow ring-1 ring-zinc-200">Replace photo</span>
           )}
         </button>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => input.current?.click()}
+            disabled={busy}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[13px] font-semibold text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-zinc-50 hover:ring-zinc-300 disabled:opacity-50"
+          >
+            <span className="size-4 text-emerald-600">
+              <UploadIcon />
+            </span>
+            Upload photo
+          </button>
+          <button
+            type="button"
+            onClick={() => (isTouch() ? cam.current?.click() : setCamOpen(true))}
+            disabled={busy}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[13px] font-semibold text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-zinc-50 hover:ring-zinc-300 disabled:opacity-50"
+          >
+            <span className="size-4 text-blue-600">
+              <CameraIcon />
+            </span>
+            Take photo
+          </button>
+        </div>
+        <CameraModal open={camOpen} title={meta.title} onClose={closeCam} onCapture={onFile} />
+        {/* phones: the native camera app (autofocus, flash); laptops: the in-app camera above */}
+        <input
+          ref={cam}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) onFile(f)
+            e.target.value = ''
+          }}
+        />
         <input
           ref={input}
           type="file"
-          accept="image/png,image/jpeg"
+          accept="image/png,image/jpeg,image/webp"
           className="hidden"
           onChange={(e) => {
             const f = e.target.files?.[0]
@@ -179,23 +225,57 @@ export function DocCard({
       </div>
 
       <div className="grid grid-cols-2 gap-x-3 gap-y-3 px-4 pb-5 pt-4 sm:px-5">
-        {meta.fields.map((f) => (
-          <label key={f.key} className={cx('block min-w-0', (f.key === 'name' || f.key === 'accountHolder') && 'col-span-2')}>
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">{f.label}</span>
-            <input
-              value={val(f.key)}
-              placeholder={f.placeholder}
-              inputMode={f.mode}
-              autoCapitalize={f.caps ? 'characters' : 'words'}
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              onChange={(e) => setDraft((d) => ({ ...d, [f.key]: e.target.value }))}
-              onBlur={(e) => commit(f.key, e.target.value)}
-              className="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-base text-zinc-900 outline-none transition placeholder:text-zinc-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 sm:py-2 sm:text-sm"
-            />
-          </label>
-        ))}
+        {meta.fields.map((f) => {
+          const hf: HintField | null = f.key === 'name' || f.key === 'accountHolder' ? 'name' : f.key === 'dob' ? 'dob' : f.key === 'gender' ? 'gender' : null
+          const hint = hf && all && !draft[f.key] ? fieldHint(kind, hf, all) : null
+          const filled = !!fields[f.key]
+          return (
+            <div key={`${f.key}-${filled ? 1 : 0}`} className={cx('min-w-0', (f.key === 'name' || f.key === 'accountHolder') && 'col-span-2')}>
+              <label className="block">
+                <span className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
+                  {f.label}
+                  {hint && (
+                    <span className={cx('inline-flex items-center gap-1 normal-case tracking-normal', hint.state === 'agree' ? 'text-emerald-700' : 'text-amber-700')}>
+                      <span className="size-3.5">{hint.state === 'agree' ? <OkCircleIcon /> : <WarnCircleIcon />}</span>
+                      {hint.state === 'agree' ? 'Matches' : 'Differs'}
+                    </span>
+                  )}
+                </span>
+                <span className="relative mt-1 block">
+                  <input
+                    value={val(f.key)}
+                    placeholder={f.placeholder}
+                    inputMode={f.mode}
+                    autoCapitalize={f.caps ? 'characters' : 'words'}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    onChange={(e) => setDraft((d) => ({ ...d, [f.key]: e.target.value }))}
+                    onBlur={(e) => commit(f.key, e.target.value)}
+                    className={cx(
+                      'w-full rounded-lg border bg-white px-3 py-2.5 text-base text-zinc-900 outline-none transition placeholder:text-zinc-300 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100 sm:py-2 sm:text-sm',
+                      filled && entry?.source === 'on_device' && 'fill-flash',
+                      hint?.state === 'differ' ? 'border-amber-300' : hint?.state === 'agree' ? 'border-emerald-200' : 'border-zinc-200',
+                    )}
+                  />
+                </span>
+              </label>
+              {hint?.likelyMisread && hint.others && (
+                <div className="step-in mt-1.5 flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[12px] text-amber-900 ring-1 ring-amber-200">
+                  <span className="size-3.5 shrink-0 text-amber-600">
+                    <WandIcon />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    Misread? Other documents say <b className="font-mono">{hf === 'dob' ? formatDob(hint.others) : hint.others}</b>
+                  </span>
+                  <button type="button" onClick={() => commit(f.key, kind === 'aadhaar' && hf === 'name' ? titleCase(hint.others!) : hint.others!)} className="rounded-md bg-white px-2 py-0.5 text-[11px] font-bold text-amber-800 ring-1 ring-amber-300 hover:bg-amber-100">
+                    Use this
+                  </button>
+                </div>
+              )}
+            </div>
+          )
+        })}
       </div>
     </Card>
   )
@@ -239,4 +319,14 @@ function ReadingSteps() {
       </span>
     </span>
   )
+}
+
+/** Phones and tablets: use the native camera app through the file input. */
+function isTouch() {
+  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
+}
+
+/** Aadhaar prints names in Title Case; other documents often use CAPITALS. */
+function titleCase(v: string) {
+  return v.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase())
 }

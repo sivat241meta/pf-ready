@@ -57,7 +57,9 @@ flowchart LR
    - **Karthik:** initials differ, the bank account is in another name, and the exit date is not marked.
    - **Suresh:** EPFO has a different Aadhaar linked and the wrong gender, and bank KYC is not approved.
 3. With Gemini Nano available, the specimen images are read on device; you see the "On this device" badges. Without it, the sample values are filled in and marked "Typed by you", and the rest of the app works the same.
-4. Click **Check my claim**, then switch the fix plan to **தமிழ்**, **हिन्दी**, **తెలుగు**, **ಕನ್ನಡ**, **മലയാളം**, **मराठी** or **বাংলা**, then open the **privacy receipt**.
+   You can also **upload** your own photo or **take one with the camera** (in-app camera on a laptop, the phone's own camera on a phone). As you check each field, it shows whether it **matches** the other documents. If one or two letters differ (a likely misread), it offers the other documents' spelling.
+4. Click **Check my claim**. Each problem is explained in one plain sentence, with the values side by side. Then switch the fix plan to **தமிழ்**, **हिन्दी**, **తెలుగు**, **ಕನ್ನಡ**, **മലയാളം**, **मराठी** or **বাংলা**, then open the **privacy receipt**.
+   Click **Write my request** to get a request letter for your employer's HR team. **Gemini in the cloud writes it from issue codes only, with blanks; this device fills the blanks** with your name, UAN and dates (highlighted in green).
 5. Turn off Wi-Fi and run it again. The checks and the English plan still work, and the Indian-language plans say they need the cloud.
 
 6. **On a phone:** open the same link. There is no on-device model in mobile browsers yet, so you type the fields (or tap a sample). The checks still run on the phone, and the short summary falls back to the cloud with issue codes only (`PREFER_ON_DEVICE`). You can add PF Ready to your home screen; after the first visit it opens offline.

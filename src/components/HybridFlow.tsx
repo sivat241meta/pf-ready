@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CloudIcon, GearIcon, IdIcon, LangIcon, LockIcon, SparkIcon, cx } from './ui'
+import { CloudIcon, GearIcon, IdIcon, LangIcon, LockIcon, PenIcon, SparkIcon, cx } from './ui'
 
 /** Animated picture of the hybrid design: everything personal stays left of the privacy line. */
 export function HybridFlow() {
@@ -28,11 +28,10 @@ export function HybridFlow() {
 
         {/* cloud side */}
         <div className="bg-gradient-to-br from-white to-blue-50 p-5 md:p-6">
-          <Zone icon={<CloudIcon />} tone="text-blue-700" title="Cloud" note="Only when you pick an Indian language" />
-          <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:gap-0">
-            <Node icon={<CloudIcon />} tone="bg-blue-600" title="Gemini" sub="App Check protected" />
-            <Wire tone="blue" />
-            <Node icon={<LangIcon />} tone="bg-indigo-600" title="Fix plan" sub="7 Indian languages" />
+          <Zone icon={<CloudIcon />} tone="text-blue-700" title="Cloud" note="Gemini, App Check protected" />
+          <div className="mt-5 flex flex-col gap-3">
+            <Node icon={<LangIcon />} tone="bg-blue-700" title="Fix plan" sub="in 7 Indian languages" />
+            <Node icon={<PenIcon />} tone="bg-blue-600" title="Request to employer" sub="written with blanks · filled on device" />
           </div>
         </div>
       </div>

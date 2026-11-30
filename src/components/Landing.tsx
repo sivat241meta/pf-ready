@@ -95,13 +95,13 @@ function Hero({
             />
             <DocChip
               icon={<CardIcon />}
-              tone="bg-sky-500"
+              tone="bg-blue-600"
               label="PAN"
               delay={230}
             />
             <DocChip
               icon={<BankIcon />}
-              tone="bg-violet-500"
+              tone="bg-teal-600"
               label="Bank"
               delay={310}
             />
@@ -425,7 +425,7 @@ function WhatWeCheck() {
     { tone: "pastel-saffron", icon: <UserIcon />, chip: "bg-amber-500", title: "Name, date & gender", text: "Against Aadhaar, including a day/month swap and initials written differently." },
     { tone: "pastel-green", icon: <IdIcon />, chip: "bg-emerald-600", title: "Aadhaar & PAN", text: "Verhoeff checksum, the Aadhaar linked in EPFO, PAN format and type." },
     { tone: "pastel-navy", icon: <BankIcon />, chip: "bg-blue-600", title: "Bank & IFSC", text: "Account in the member's own name, the same account and IFSC as EPFO." },
-    { tone: "pastel-lilac", icon: <CheckIcon />, chip: "bg-violet-600", title: "Exit date & KYC", text: "Exit date marked by the employer, bank KYC approved, before you file." },
+    { tone: "pastel-navy", icon: <CheckIcon />, chip: "bg-blue-700", title: "Exit date & KYC", text: "Exit date marked by the employer, bank KYC approved, before you file." },
   ];
   return (
     <section className="relative pt-20 md:pt-28">
@@ -752,7 +752,7 @@ function Orbit() {
   const outer = [
     { label: "Gemini cloud", icon: <CloudIcon />, tone: "bg-blue-600" },
     { label: "Firestore", icon: <span className="font-mono text-[10px] font-bold">DB</span>, tone: "bg-amber-600" },
-    { label: "Auth", icon: <UserIcon />, tone: "bg-indigo-600" },
+    { label: "Auth", icon: <UserIcon />, tone: "bg-blue-700" },
     { label: "Remote Config", icon: <GearIcon />, tone: "bg-emerald-600" },
     { label: "Hosting", icon: <span className="font-mono text-[10px] font-bold">www</span>, tone: "bg-zinc-800" },
   ];
@@ -817,7 +817,7 @@ function Samples({ onPersona }: { onPersona: (p: Persona) => void }) {
     E: [
       "3 problems",
       "bg-rose-50 text-rose-700",
-      "from-rose-500 to-amber-500",
+      "from-rose-500 to-orange-400",
     ],
   };
   return (

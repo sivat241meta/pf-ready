@@ -1,7 +1,9 @@
 import type { FixStep, Lang } from '../lib/fixplan'
 import { FIX_EN, LANG_LABEL } from '../lib/fixplan'
 import type { Finding, Source } from '../lib/types'
-import { Card, LangIcon, SourceBadge, WifiOffIcon, cx } from './ui'
+import { PLAIN } from '../lib/explain'
+import { issueIcon } from './rowIcon'
+import { Card, CloudIcon, LangIcon, PeopleIcon, PinIcon, SourceBadge, WarnCircleIcon, WifiOffIcon, cx } from './ui'
 
 export function FixPlan({
   findings,
@@ -21,6 +23,7 @@ export function FixPlan({
   onLang: (l: Lang) => void
 }) {
   const sev = new Map(findings.map((f) => [f.code, f.severity]))
+  const rowOf = new Map(findings.map((f) => [f.code, f.row]))
   return (
     <Card id="fix-plan" className="rise overflow-hidden">
       <div className="border-b border-zinc-100 px-5 py-4 md:px-6">
@@ -44,12 +47,17 @@ export function FixPlan({
               aria-selected={lang === l}
               onClick={() => onLang(l)}
               className={cx(
-                'rounded-lg px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset transition',
+                'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset transition',
                 lang === l ? 'bg-emerald-600 text-white ring-emerald-600 shadow-sm' : 'bg-white text-zinc-600 ring-zinc-200 hover:ring-emerald-300 hover:text-zinc-900',
                 l !== 'en' && `lang-${l} leading-tight`,
               )}
             >
               {LANG_LABEL[l]}
+              {l !== 'en' && (
+                <span className={cx('size-3', lang === l ? 'text-white/80' : 'text-blue-500')} aria-label="written by Gemini in the cloud">
+                  <CloudIcon />
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -64,34 +72,53 @@ export function FixPlan({
         </div>
       )}
 
-      <ol className={cx('divide-y divide-zinc-100', loading && 'animate-pulse opacity-50', lang !== 'en' && `lang-${lang}`)}>
+      <ol className={cx('relative px-5 py-5 md:px-6', loading && 'animate-pulse opacity-50', lang !== 'en' && `lang-${lang}`)}>
+        {steps.length > 1 && <span className="absolute bottom-10 left-[39px] top-10 w-0.5 bg-zinc-200 md:left-[43px]" aria-hidden />}
         {steps.map((s, i) => {
           const blocker = sev.get(s.code) === 'block'
           return (
-            <li key={s.code} className="flex gap-3 px-5 py-5 md:gap-4 md:px-6">
-              <div
-                className={cx(
-                  'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
-                  blocker ? 'bg-rose-600 text-white' : 'bg-amber-100 text-amber-800',
-                )}
-              >
-                {i + 1}
+            <li key={s.code} className="relative flex gap-4 pb-6 last:pb-0">
+              <div className="relative z-10 shrink-0">
+                <span className={cx('flex size-10 items-center justify-center rounded-xl p-2.5 text-white shadow-sm ring-4 ring-white', blocker ? 'bg-rose-500' : 'bg-amber-500')}>
+                  {issueIcon(s.code, rowOf.get(s.code))}
+                </span>
+                <span className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-zinc-900 text-[10px] font-bold text-white ring-2 ring-white">{i + 1}</span>
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 rounded-xl bg-zinc-50/70 p-4 ring-1 ring-zinc-200">
                 <div className="flex flex-wrap items-center gap-2">
                   <h4 className="text-[15px] font-bold text-zinc-900">{s.title}</h4>
-                  <span className={cx('rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide', blocker ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700')}>
+                  <span className={cx('rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide', blocker ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-800')}>
                     {blocker ? 'Blocks claim' : 'Check'}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-zinc-600">{s.body}</p>
-                <div className="mt-3 flex flex-wrap gap-2 text-[12px]" lang="en">
-                  <span className="rounded-md bg-zinc-50 px-2 py-1 text-zinc-600 ring-1 ring-zinc-200">
-                    <b className="font-semibold text-zinc-800">Where:</b> {FIX_EN[s.code].where}
-                  </span>
-                  <span className="rounded-md bg-zinc-50 px-2 py-1 text-zinc-600 ring-1 ring-zinc-200">
-                    <b className="font-semibold text-zinc-800">Who:</b> {FIX_EN[s.code].who}
-                  </span>
+                {lang === 'en' && (
+                  <p className="mt-1.5 flex items-start gap-1.5 text-[13px] font-semibold text-zinc-700">
+                    <span className={cx('mt-0.5 size-4 shrink-0', blocker ? 'text-rose-500' : 'text-amber-500')}>
+                      <WarnCircleIcon />
+                    </span>
+                    {PLAIN[s.code]}
+                  </p>
+                )}
+                <p className="mt-2 text-[14px] leading-relaxed text-zinc-600">{s.body}</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2" lang="en">
+                  <div className="flex items-start gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-zinc-200">
+                    <span className="mt-0.5 size-4 shrink-0 text-blue-600">
+                      <PinIcon />
+                    </span>
+                    <span className="text-[12px] leading-snug text-zinc-700">
+                      <b className="block text-[10px] font-bold uppercase tracking-wide text-zinc-400">Where</b>
+                      {FIX_EN[s.code].where}
+                    </span>
+                  </div>
+                  <div className="flex items-start gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-zinc-200">
+                    <span className="mt-0.5 size-4 shrink-0 text-emerald-600">
+                      <PeopleIcon />
+                    </span>
+                    <span className="text-[12px] leading-snug text-zinc-700">
+                      <b className="block text-[10px] font-bold uppercase tracking-wide text-zinc-400">Who</b>
+                      {FIX_EN[s.code].who}
+                    </span>
+                  </div>
                 </div>
               </div>
             </li>

@@ -551,3 +551,21 @@ body {
     animation: none;
   }
 }
+
+/* a field that Gemini Nano just filled glows briefly */
+@keyframes fill-flash {
+  from {
+    background-color: #dcf5d2;
+  }
+  to {
+    background-color: #ffffff;
+  }
+}
+.fill-flash {
+  animation: fill-flash 1.4s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill-flash {
+    animation: none;
+  }
+}

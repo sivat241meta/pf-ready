@@ -1,4 +1,15 @@
 import {
+  CalendarDays as LCalendarDays,
+  Camera as LCamera,
+  CircleAlert as LCircleAlert,
+  CircleCheck as LCircleCheck,
+  CircleX as LCircleX,
+  DoorOpen as LDoorOpen,
+  MapPin as LMapPin,
+  ShieldCheck as LShieldCheck,
+  SwitchCamera as LSwitchCamera,
+  Users as LUsers,
+  Wand2 as LWand2,
   ArrowRight as LArrowRight,
   ArrowUpRight as LArrowUpRight,
   Check as LCheck,
@@ -209,6 +220,40 @@ export function PrintIcon() {
 }
 export function ShareIcon() {
   return <LShare2 {...I} />
+}
+
+export function CalendarIcon() {
+  return <LCalendarDays {...I} />
+}
+export function CameraIcon() {
+  return <LCamera {...I} />
+}
+export function OkCircleIcon() {
+  return <LCircleCheck {...I} />
+}
+export function WarnCircleIcon() {
+  return <LCircleAlert {...I} />
+}
+export function BadCircleIcon() {
+  return <LCircleX {...I} />
+}
+export function ExitIcon() {
+  return <LDoorOpen {...I} />
+}
+export function PinIcon() {
+  return <LMapPin {...I} />
+}
+export function ShieldIcon() {
+  return <LShieldCheck {...I} />
+}
+export function SwitchCameraIcon() {
+  return <LSwitchCamera {...I} />
+}
+export function PeopleIcon() {
+  return <LUsers {...I} />
+}
+export function WandIcon() {
+  return <LWand2 {...I} />
 }
 
 /** Android robot (from work created and shared by Google, CC BY 3.0). */

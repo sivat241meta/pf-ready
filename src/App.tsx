@@ -243,6 +243,7 @@ export default function App() {
                   preview={previews[k]}
                   busy={!!busy[k]}
                   canRead={nanoKnown ? nano === 'available' && !!models : true}
+                  all={docs}
                   onFile={(f) => readImage(k, f)}
                   onChange={(fields: DocFields) => setDocs((d) => ({ ...d, [k]: { kind: k, fields, source: d[k]?.source === 'on_device' ? 'on_device' : 'manual', ms: d[k]?.ms ?? 0 } }))}
                 />
@@ -559,7 +560,7 @@ function SampleBar({ onPersona }: { onPersona: (p: Persona) => void }) {
         <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">Or try a sample worker</span>
         <span className="hidden text-[11px] text-zinc-400 sm:block">Fictional people · SPECIMEN documents</span>
       </div>
-      <div className="mt-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-5">
+      <div className="-mx-1 mt-1 flex gap-2 overflow-x-auto px-1 pb-3 pt-2 [scrollbar-width:none] lg:grid lg:grid-cols-5 lg:overflow-visible">
         {order.map((p) => {
           const [name, short] = p.label.split(' — ')
           const [tag, tone] = SAMPLE_TAG[p.id]
@@ -573,7 +574,7 @@ function SampleBar({ onPersona }: { onPersona: (p: Persona) => void }) {
               <img src={personUrl(p.id)} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
               <span className="min-w-0">
                 <span className="block text-[13px] font-bold text-zinc-900">{name}</span>
-                <span className="block truncate text-[11px] text-zinc-500">{short}</span>
+                <span className="block text-[11px] leading-snug text-zinc-500">{short}</span>
                 <span className={cx('mt-1 inline-block rounded px-1.5 py-px text-[10px] font-bold ring-1 ring-inset', tone)}>{tag}</span>
               </span>
             </button>
