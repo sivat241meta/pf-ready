@@ -1,5 +1,6 @@
 import {
   ArrowRight as LArrowRight,
+  ArrowUpRight as LArrowUpRight,
   Check as LCheck,
   Cloud as LCloud,
   CreditCard as LCreditCard,
@@ -96,32 +97,34 @@ export function Button({
   disabled?: boolean
   className?: string
   type?: 'button' | 'submit'
-  /** Show an arrow that slides on hover. */
+  /** Pill with a round arrow badge at the end. */
   arrow?: boolean
 }) {
   const v = {
     primary: 'btn-primary btn-shine text-white',
     dark: 'btn-dark btn-shine text-white',
-    outline: 'bg-white text-emerald-800 ring-[1.5px] ring-inset ring-emerald-600/70 hover:bg-emerald-50 hover:-translate-y-px',
+    outline: 'bg-white/80 text-zinc-900 ring-[1.5px] ring-inset ring-zinc-900/15 backdrop-blur hover:ring-emerald-600/60 hover:-translate-y-px',
     soft: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
     ghost: 'text-zinc-600 hover:bg-zinc-100',
   }[variant]
+  const badge = variant === 'outline' ? 'bg-emerald-600 text-white' : 'bg-white text-emerald-700'
   return (
     <button
       type={type}
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        'group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-[10px] px-4 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none',
+        'group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none',
+        arrow && 'pr-1.5',
         v,
         className,
       )}
     >
       {children}
       {arrow && (
-        <svg viewBox="0 0 24 24" className="size-4 transition-transform duration-200 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
+        <span className={cx('ml-1 flex size-8 shrink-0 items-center justify-center rounded-full shadow-sm transition-transform duration-300 group-hover:rotate-45', badge, variant === 'dark' && 'text-zinc-900')}>
+          <LArrowUpRight className="size-4" strokeWidth={2.6} aria-hidden />
+        </span>
       )}
     </button>
   )

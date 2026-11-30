@@ -442,3 +442,94 @@ body {
     transition: none;
   }
 }
+
+/* ---- premium pastel washes (Tiranga tints) ---- */
+.wash-hero {
+  background:
+    radial-gradient(700px 420px at 8% 12%, rgba(255, 153, 51, 0.16), transparent 60%),
+    radial-gradient(640px 480px at 92% 20%, rgba(26, 63, 148, 0.12), transparent 62%),
+    radial-gradient(700px 520px at 70% 95%, rgba(19, 136, 8, 0.12), transparent 60%),
+    linear-gradient(180deg, #fffaf4 0%, #f7f9ff 55%, #ffffff 100%);
+}
+.wash-soft {
+  background:
+    radial-gradient(600px 360px at 0% 0%, rgba(255, 153, 51, 0.1), transparent 60%),
+    radial-gradient(600px 360px at 100% 100%, rgba(19, 136, 8, 0.1), transparent 60%),
+    #fbfbfd;
+}
+.pastel-saffron {
+  background: linear-gradient(160deg, #fff1e2, #ffe3c7);
+}
+.pastel-green {
+  background: linear-gradient(160deg, #eaf8e4, #d6f0cc);
+}
+.pastel-navy {
+  background: linear-gradient(160deg, #eef1fb, #dde4f7);
+}
+.pastel-lilac {
+  background: linear-gradient(160deg, #f6effc, #ebdff8);
+}
+
+/* sparkle asterisk that gently pulses */
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(0.75) rotate(20deg);
+    opacity: 0.5;
+  }
+}
+.twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+/* rotating circular text badge */
+.spin-slow {
+  animation: spin 18s linear infinite;
+}
+
+/* stadium / oval photo frame */
+.oval {
+  border-radius: 999px;
+}
+
+/* receipt timing bars grow in */
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.grow-x {
+  transform-origin: left;
+  animation: grow-x 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* scanning steps inside a document while it is read */
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.step-in {
+  animation: step-in 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twinkle,
+  .spin-slow,
+  .grow-x,
+  .step-in {
+    animation: none;
+  }
+}

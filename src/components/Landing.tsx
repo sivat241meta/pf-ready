@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PERSONAS, img, personUrl, type Persona } from "../lib/samples";
 import { HeroDemo } from "./HeroDemo";
+import { Doodle, FloatCard, RotatingBadge, Sparkle } from "./Decor";
 import { HybridFlow } from "./HybridFlow";
 import { CountUp, Reveal, Swoosh, WordReveal, useScrollFill } from "./motion";
 import {
@@ -40,7 +41,9 @@ export function Landing({
     <>
       <Hero onBegin={onBegin} onSample={() => onPersona(PERSONAS[1])} />
       <StatStrip />
+      <SeeItWork />
       <Story onBegin={onBegin} />
+      <WhatWeCheck />
       <HowItWorks />
       <WhereItRuns />
       <BuiltOnFirebase />
@@ -61,12 +64,15 @@ function Hero({
   onSample: () => void;
 }) {
   return (
-    <section className="relative pt-10 md:pt-16">
+    <section className="relative pb-6 pt-10 md:pb-10 md:pt-16">
+      <div className="wash-hero pointer-events-none absolute -top-px bottom-0 left-1/2 -z-20 w-screen -translate-x-1/2" />
       <div className="dot-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-      <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden">
-        <div className="blob absolute -left-24 top-10 size-[380px] rounded-full bg-emerald-200/40 blur-3xl" />
-        <div className="blob-slow absolute right-[-120px] top-40 size-[420px] rounded-full bg-blue-200/40 blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="blob absolute -left-24 top-10 size-[380px] rounded-full bg-amber-200/30 blur-3xl" />
+        <div className="blob-slow absolute right-[-120px] top-40 size-[420px] rounded-full bg-blue-200/30 blur-3xl" />
       </div>
+      <Sparkle className="left-[46%] top-16 hidden size-5 lg:block" />
+      <Sparkle className="left-[2%] top-[62%] hidden size-4 lg:block" color="#138808" delay={1.2} />
       <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
         <div className="rise min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full bg-saffron-soft px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200">
@@ -157,18 +163,111 @@ function Hero({
   );
 }
 
-/** The live product demo, with Arun (fictional, AI-generated photo) telling why it matters. */
+/** Arun (fictional, AI-generated photo) in an oval frame, with floating cards from the real product. */
 function HeroVisual() {
   return (
-    <div className="relative mx-auto w-full min-w-0 max-w-[580px] pt-10 lg:mx-0 lg:pt-6">
-      <HeroDemo />
-      <div className="pop absolute -top-1 right-2 z-20 flex max-w-[300px] items-center gap-2.5 rounded-2xl bg-white py-2 pl-2 pr-3.5 shadow-[0_14px_34px_-12px_rgba(24,24,27,.4)] ring-1 ring-zinc-200 [animation-delay:700ms] sm:-right-6 lg:-top-6">
-        <img src={img("/people/B.jpg")} alt="Arun, a fictional sample worker" className="size-11 shrink-0 rounded-full object-cover object-top ring-2 ring-white" />
-        <div className="text-[12px] leading-snug text-zinc-700">
-          <span className="font-bold text-zinc-900">Arun, 35:</span> “My claim came back for a swapped birth date.”
-        </div>
+    <div className="rise-2 relative mx-auto w-full min-w-0 max-w-[520px] py-6 lg:mr-0">
+      <div className="absolute left-1/2 top-1/2 -z-10 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-amber-200/70 via-white to-emerald-200/60 shadow-[inset_0_0_80px_rgba(255,255,255,.8)]" />
+      <div className="absolute left-1/2 top-1/2 -z-10 aspect-square w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-blue-300/70" />
+      <div className="relative mx-auto aspect-[3/4] w-[64%] overflow-hidden rounded-[999px] shadow-[0_40px_80px_-30px_rgba(24,24,27,.55)] ring-8 ring-white">
+        <img src={img("/photos/hero-portrait.jpg")} alt="Arun, a fictional factory supervisor, checking his PF claim on his laptop" className="size-full object-cover object-[60%_30%]" />
       </div>
+
+      <FloatCard className="left-0 top-[10%] w-[200px] sm:-left-4">
+        <div className="flex items-center gap-2">
+          <img src={personUrl("B")} alt="" className="size-7 rounded-full object-cover" />
+          <div className="text-[11px] font-bold text-zinc-900">Reading Aadhaar</div>
+        </div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-emerald-100">
+          <div className="bar-fill h-full rounded-full bg-emerald-600" />
+        </div>
+        <div className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+          <span className="size-3"><LockIcon /></span> On this device · 2.1 s
+        </div>
+      </FloatCard>
+
+      <FloatCard className="right-0 top-[4%] sm:-right-2" delay={1.1}>
+        <div className="flex items-center gap-2">
+          <span className="flex size-7 items-center justify-center rounded-full bg-emerald-600 p-1.5 text-white"><LockIcon /></span>
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Sent to cloud</div>
+            <div className="display text-lg leading-none text-zinc-900">0 fields</div>
+          </div>
+        </div>
+      </FloatCard>
+
+      <FloatCard className="-right-1 top-[46%] sm:-right-6" delay={2}>
+        <div className="flex items-center gap-2.5">
+          <div className="relative size-11">
+            <svg viewBox="0 0 44 44" className="size-full -rotate-90">
+              <circle cx="22" cy="22" r="17" fill="none" stroke="#f1f1f4" strokeWidth="5" />
+              <circle cx="22" cy="22" r="17" fill="none" stroke="#e11d48" strokeWidth="5" strokeLinecap="round" strokeDasharray={2 * Math.PI * 17} strokeDashoffset={2 * Math.PI * 17 * 0.25} />
+            </svg>
+            <span className="display absolute inset-0 flex items-center justify-center text-[13px] text-zinc-900">75</span>
+          </div>
+          <div>
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-rose-600">Not ready yet</div>
+            <div className="text-[12px] font-bold text-zinc-900">1 issue found</div>
+          </div>
+        </div>
+      </FloatCard>
+
+      <FloatCard className="bottom-[6%] left-[2%] max-w-[230px] sm:-left-6" delay={0.6}>
+        <div className="flex items-start gap-2">
+          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-rose-500 p-1 text-white"><CrossIcon /></span>
+          <div>
+            <div className="text-[12px] font-bold text-zinc-900">Day and month swapped</div>
+            <div className="font-mono text-[10px] text-zinc-500">Aadhaar 12-03 · EPFO 03-12</div>
+          </div>
+        </div>
+      </FloatCard>
+
+      <FloatCard className="bottom-[2%] right-[4%]" delay={1.6}>
+        <div className="flex items-center gap-2 text-[12px] font-semibold text-zinc-800">
+          <span className="flex size-6 items-center justify-center rounded-full bg-blue-600 p-1 text-white"><LangIcon /></span>
+          <span className="lang-ta leading-none">தமிழ் fix plan</span>
+        </div>
+      </FloatCard>
+
+      <Doodle className="-left-16 top-[48%] hidden h-16 w-24 lg:block" />
+      <Sparkle className="right-[18%] top-[30%] size-4" color="#1a3f94" delay={0.8} />
     </div>
+  );
+}
+
+/** The live, auto-playing product demo, with what to notice beside it. */
+function SeeItWork() {
+  const points: [ReactNode, string, string][] = [
+    [<SparkIcon key="a" />, "Reads on your laptop", "Gemini Nano turns each photo into fields inside Chrome. Nothing is uploaded."],
+    [<GearIcon key="b" />, "Code decides", "Fixed rules compare every field and find the mismatch. The AI never decides."],
+    [<LangIcon key="c" />, "Your language", "A fix plan in English, Tamil or Hindi, written from an issue code only."],
+    [<LockIcon key="d" />, "Proof on screen", "A receipt and a live network check show what left the device: nothing personal."],
+  ];
+  return (
+    <section className="relative pt-20 md:pt-28">
+      <div className="wash-soft pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2" />
+      <div className="grid items-center gap-12 py-4 lg:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] lg:gap-16">
+        <div>
+          <SectionTitle eyebrow="See it work" title="Thirty seconds." accent="Start to finish." sub="This is the real product on a sample worker, playing on its own. Pause it, or jump to any step." />
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            {points.map(([icon, t, d], i) => (
+              <Reveal key={t} delay={i * 80}>
+                <li className="flex h-full gap-3 rounded-2xl bg-white p-4 ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 p-2 text-emerald-700 ring-1 ring-emerald-200">{icon}</span>
+                  <span>
+                    <span className="block text-[14px] font-bold text-zinc-900">{t}</span>
+                    <span className="mt-0.5 block text-[13px] leading-snug text-zinc-600">{d}</span>
+                  </span>
+                </li>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+        <Reveal delay={120}>
+          <HeroDemo />
+        </Reveal>
+      </div>
+    </section>
   );
 }
 
@@ -275,43 +374,74 @@ function StatStrip() {
 
 function Story({ onBegin }: { onBegin: () => void }) {
   return (
-    <section className="pt-20 md:pt-28">
-      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
-        <Reveal>
-          <div className="relative">
-            <img src={img("/photos/hero-wide.jpg")} alt="Arun, a fictional factory supervisor, at his desk at home with his laptop, passbook and ID card" className="aspect-[16/10] w-full rounded-[28px] object-cover shadow-[0_30px_70px_-30px_rgba(24,24,27,.45)]" />
-            <div className="absolute -bottom-5 left-5 flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg ring-1 ring-zinc-200">
-              <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500 p-1.5 text-white">
-                <CheckIcon />
-              </span>
-              <span className="text-[13px] font-semibold text-zinc-800">Caught before filing · 30 seconds</span>
+    <section className="relative pt-20 md:pt-28">
+      <Sparkle className="left-[6%] top-24 size-5" color="#ff9933" />
+      <Sparkle className="right-[4%] top-[55%] size-4" color="#138808" delay={1.4} />
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)_minmax(0,.8fr)] lg:gap-10">
+        <Reveal className="order-2 lg:order-1">
+          <div className="relative mx-auto w-[78%] max-w-[300px] lg:w-full">
+            <div className="absolute -inset-3 -z-10 rounded-[999px] bg-gradient-to-b from-amber-100 to-transparent" />
+            <img src={img("/photos/hero-wide.jpg")} alt="Arun, a fictional factory supervisor, at his desk at home" className="aspect-[3/4] w-full rounded-[999px] object-cover object-[62%_40%] shadow-[0_30px_60px_-28px_rgba(24,24,27,.55)]" />
+            <div className="absolute -bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-1.5 shadow-lg ring-1 ring-zinc-200">
+              <span className="flex size-5 items-center justify-center rounded-full bg-emerald-600 p-[3px] text-white"><CheckIcon /></span>
+              <span className="text-[12px] font-semibold text-zinc-800">Caught before filing</span>
             </div>
           </div>
         </Reveal>
-        <Reveal delay={120}>
-          <div className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Why it matters</div>
+        <Reveal className="order-1 text-center lg:order-2" delay={100}>
+          <RotatingBadge text="CHECK BEFORE YOU CLAIM • PF READY • " className="mx-auto">
+            <span className="flex size-11 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg">
+              <span className="size-5"><LockIcon /></span>
+            </span>
+          </RotatingBadge>
+          <div className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">Why it matters</div>
           <WordReveal text="Arun's claim came back." accent="For a date typo." className="display mt-3 text-[32px] leading-[1.08] text-zinc-900 md:text-[42px]" />
-          <p className="mt-4 text-[16px] leading-relaxed text-zinc-600">
+          <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-zinc-600">
             A PF withdrawal is often the money a worker needs between jobs, for a wedding or a hospital bill. EPFO tells you about a mismatch only <b className="text-zinc-900">after</b> the claim fails, and fixing it through the employer can take weeks.
           </p>
-          <ul className="mt-5 space-y-2.5">
-            {[
-              "Day and month swapped between Aadhaar and EPFO",
-              "An initial written differently, or a bank account in another name",
-              "Exit date not marked, or bank KYC not approved",
-            ].map((t) => (
-              <li key={t} className="flex gap-2.5 text-[15px] text-zinc-700">
-                <span className="mt-1 size-4 shrink-0 text-rose-500">
-                  <CrossIcon />
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
-          <Button onClick={onBegin} arrow className="mt-7 px-6 py-3.5 text-base">
+          <Button onClick={onBegin} arrow className="mt-7 px-6 py-3 text-base">
             Check yours in 30 seconds
           </Button>
         </Reveal>
+        <Reveal className="order-3" delay={200}>
+          <div className="relative mx-auto w-[78%] max-w-[300px] lg:w-full">
+            <div className="absolute -inset-3 -z-10 rounded-[999px] bg-gradient-to-b from-emerald-100 to-transparent" />
+            <img src={img("/photos/helpdesk.jpg")} alt="A help-centre operator checking a worker's documents on a laptop (fictional, AI-generated)" className="aspect-[3/4] w-full rounded-[999px] object-cover object-[38%_50%] shadow-[0_30px_60px_-28px_rgba(24,24,27,.55)]" />
+            <div className="absolute -bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-3 py-1.5 shadow-lg ring-1 ring-zinc-200">
+              <span className="flex size-5 items-center justify-center rounded-full bg-blue-600 p-[3px] text-white"><LaptopIcon /></span>
+              <span className="text-[12px] font-semibold text-zinc-800">Help desks, e-Sevai centres</span>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- what we check
+
+function WhatWeCheck() {
+  const cards = [
+    { tone: "pastel-saffron", icon: <UserIcon />, chip: "bg-amber-500", title: "Name, date & gender", text: "Against Aadhaar, including a day/month swap and initials written differently." },
+    { tone: "pastel-green", icon: <IdIcon />, chip: "bg-emerald-600", title: "Aadhaar & PAN", text: "Verhoeff checksum, the Aadhaar linked in EPFO, PAN format and type." },
+    { tone: "pastel-navy", icon: <BankIcon />, chip: "bg-blue-600", title: "Bank & IFSC", text: "Account in the member's own name, the same account and IFSC as EPFO." },
+    { tone: "pastel-lilac", icon: <CheckIcon />, chip: "bg-violet-600", title: "Exit date & KYC", text: "Exit date marked by the employer, bank KYC approved, before you file." },
+  ];
+  return (
+    <section className="relative pt-20 md:pt-28">
+      <div className="mx-auto max-w-3xl text-center">
+        <SectionTitle eyebrow="What it checks" title="Every mismatch that" accent="gets claims returned." sub="Fixed rules from public EPFO, UIDAI and Income Tax guidance. Each check is a line of code you can read, not a guess." />
+      </div>
+      <div className="mt-10 grid gap-0 overflow-hidden rounded-3xl ring-1 ring-zinc-900/5 sm:grid-cols-2 lg:grid-cols-4">
+        {cards.map((c, i) => (
+          <Reveal key={c.title} delay={i * 90}>
+            <div className={cx("group flex h-full flex-col items-center px-6 py-9 text-center transition duration-300 hover:-translate-y-1", c.tone)}>
+              <span className={cx("flex size-16 items-center justify-center rounded-2xl p-4 text-white shadow-lg ring-4 ring-white/70 transition duration-300 group-hover:rotate-6 group-hover:scale-105", c.chip)}>{c.icon}</span>
+              <h3 className="display mt-5 text-lg text-zinc-900">{c.title}</h3>
+              <p className="mt-2 text-[14px] leading-relaxed text-zinc-700">{c.text}</p>
+            </div>
+          </Reveal>
+        ))}
       </div>
     </section>
   );

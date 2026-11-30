@@ -10,6 +10,7 @@ const TONE = {
   manual: 'bg-amber-100 text-amber-700',
 }
 const NAME = { on_device: 'On this device', in_cloud: 'Cloud', code: 'Code', manual: 'Typed' }
+const BAR = { on_device: 'bg-emerald-500', in_cloud: 'bg-blue-600', code: 'bg-zinc-400', manual: 'bg-amber-500' }
 
 export function useReceipt() {
   return useSyncExternalStore(subscribe, getSteps)
@@ -37,6 +38,8 @@ export function ReceiptDrawer({ open, onClose, children }: { open: boolean; onCl
   const steps = useReceipt()
   const c = counts(steps)
   const payloads = steps.filter((s) => s.payload)
+  const maxMs = Math.max(1, ...steps.map((s) => s.ms))
+  const totalMs = steps.reduce((a, s) => a + s.ms, 0)
 
   // Lock the page behind while open (no jump: html keeps a stable scrollbar gutter), close on Escape.
   // onClose lives in a ref so live receipt updates never re-run this effect (that caused a flicker).
@@ -87,6 +90,18 @@ export function ReceiptDrawer({ open, onClose, children }: { open: boolean; onCl
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(24px,env(safe-area-inset-bottom))] sm:px-6">
+          <div className="relative mt-4 overflow-hidden rounded-2xl bg-zinc-900 p-4 text-white">
+            <div className="pointer-events-none absolute inset-0 opacity-60 [background:radial-gradient(300px_140px_at_0%_0%,#138808,transparent_70%),radial-gradient(300px_140px_at_100%_100%,#ff9933,transparent_70%)]" />
+            <div className="relative flex items-center gap-3">
+              <span className="display text-5xl leading-none text-emerald-400">{c.personalFieldsToCloud}</span>
+              <span className="text-[13px] leading-snug text-zinc-200">
+                personal fields sent to the cloud
+                <span className="block text-[11px] text-zinc-400">
+                  {steps.length} steps · {(totalMs / 1000).toFixed(1)} s in total
+                </span>
+              </span>
+            </div>
+          </div>
           <div className="grid grid-cols-3 gap-2 py-4">
             <Stat n={c.onDevice} label="On this device" tone="text-emerald-700" />
             <Stat n={c.cloud} label="Cloud calls" tone="text-blue-700" />
@@ -98,12 +113,18 @@ export function ReceiptDrawer({ open, onClose, children }: { open: boolean; onCl
             <p className="mt-2 rounded-xl bg-zinc-50 p-4 text-sm text-zinc-500">Nothing has run yet.</p>
           ) : (
             <ol className="mt-2 divide-y divide-zinc-100 rounded-xl ring-1 ring-zinc-200">
-              {steps.map((s) => (
+              {steps.map((s, idx) => (
                 <li key={s.id} className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5">
                   <span className={cx('flex size-7 items-center justify-center rounded-lg p-1.5', TONE[s.source])}>{ICON[s.source]}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-[13px] font-semibold text-zinc-800">{s.step}</span>
                     {s.note && <span className="block truncate text-[11px] text-zinc-500">{s.note}</span>}
+                    <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-zinc-100">
+                      <span
+                        className={cx('grow-x block h-full rounded-full', BAR[s.source])}
+                        style={{ width: `${Math.max(4, (s.ms / maxMs) * 100)}%`, animationDelay: `${idx * 70}ms` }}
+                      />
+                    </span>
                   </span>
                   <span className="text-right text-[11px] leading-tight text-zinc-500">
                     <span className="block font-semibold text-zinc-700">{NAME[s.source]}</span>

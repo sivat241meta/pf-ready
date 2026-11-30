@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { DocEntry, DocFields, DocKind } from '../lib/types'
 import { formatDob, toIsoDate } from '../lib/validators'
 import { BankIcon, Card, CardIcon, IdIcon, SourceBadge, UploadIcon, UserIcon, cx } from './ui'
@@ -160,11 +160,7 @@ export function DocCard({
               </div>
             )
           )}
-          {busy && (
-            <span className="absolute bottom-2 left-2 rounded-full bg-emerald-700/90 px-2.5 py-1 text-[11px] font-semibold text-white">
-              Reading on this device…
-            </span>
-          )}
+          {busy && <ReadingSteps />}
         </button>
         <input
           ref={input}
@@ -199,5 +195,45 @@ export function DocCard({
         ))}
       </div>
     </Card>
+  )
+}
+
+/** The checking process, step by step, shown over the photo while Gemini Nano reads it. */
+function ReadingSteps() {
+  const [t, setT] = useState(0)
+  useEffect(() => {
+    const start = performance.now()
+    const id = setInterval(() => setT(performance.now() - start), 100)
+    return () => clearInterval(id)
+  }, [])
+  const steps = [
+    { label: 'Photo stays on this device', done: true },
+    { label: 'Gemini Nano is reading', done: t > 1400 },
+    { label: 'Checking every field', done: false },
+  ]
+  const current = steps.findIndex((x) => !x.done)
+  return (
+    <span className="absolute inset-x-2 bottom-2 rounded-xl bg-white/95 p-2.5 text-left shadow-lg ring-1 ring-zinc-900/5 backdrop-blur">
+      <span className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+        <span>Checking on this device</span>
+        <span className="font-mono tabular-nums text-zinc-400">{(t / 1000).toFixed(1)} s</span>
+      </span>
+      <span className="mt-1.5 grid gap-1">
+        {steps.map((st, i) => (
+          <span key={st.label} className="step-in flex items-center gap-2 text-[12px]" style={{ animationDelay: `${i * 120}ms` }}>
+            {st.done ? (
+              <span className="flex size-4 items-center justify-center rounded-full bg-emerald-600 p-[3px] text-white">
+                <svg viewBox="0 0 24 24" className="size-full" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
+              </span>
+            ) : i === current ? (
+              <span className="size-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600" />
+            ) : (
+              <span className="size-4 rounded-full border-2 border-zinc-200" />
+            )}
+            <span className={cx(st.done ? 'text-zinc-800' : i === current ? 'font-semibold text-zinc-900' : 'text-zinc-400')}>{st.label}</span>
+          </span>
+        ))}
+      </span>
+    </span>
   )
 }

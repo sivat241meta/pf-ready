@@ -218,7 +218,8 @@ export default function App() {
         {stage === 'start' && <Landing onBegin={begin} onPersona={loadPersona} />}
 
         {stage === 'docs' && (
-          <section className="pt-8 md:pt-10">
+          <section className="relative pt-8 md:pt-10">
+            <div className="wash-hero pointer-events-none absolute -top-px left-1/2 -z-10 h-[460px] w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" />
             <Steps current={1} />
             <div className="mt-6">
               <h1 className="display text-[30px] leading-tight text-zinc-900 md:text-[40px]">
@@ -297,7 +298,8 @@ export default function App() {
         )}
 
         {stage === 'result' && result && (
-          <section className="space-y-5 pt-8 md:pt-10">
+          <section className="relative space-y-5 pt-8 md:pt-10">
+            <div className="wash-hero pointer-events-none absolute -top-px left-1/2 -z-10 h-[460px] w-screen -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]" />
             <Steps current={2} />
             <Verdict result={result} summary={summary.text} summarySource={summary.source} />
             <ProofCard
