@@ -62,7 +62,8 @@ export default function App() {
       setModels(createModels(h.ai, h.cloudModel))
       setRulesVersion(h.rulesVersion)
     })
-    nanoStatus().then((n) => {
+    // Some browsers never answer the availability question: give up after 3 s and show the typing notice.
+    Promise.race([nanoStatus(), new Promise<NanoStatus>((r) => setTimeout(() => r('unavailable'), 3000))]).then((n) => {
       setNano(n)
       setNanoKnown(true)
     })
