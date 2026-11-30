@@ -1,7 +1,7 @@
 // PF Ready service worker: lets the app open offline after the first visit.
 // Only the app's own files are cached. Photos and document fields are never cached
 // here (they live in page memory only), and Firebase / Gemini requests are not touched.
-const CACHE = 'pf-ready-v2'
+const CACHE = 'pf-ready-v3'
 const SHELL = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png']
 
 self.addEventListener('install', (e) => {
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // Hashed build files and Google Fonts never change: cache first.
-  const immutable = (url.origin === location.origin && url.pathname.startsWith('/assets/')) || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'
+  const immutable = (url.origin === location.origin && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/tesseract/'))) || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'
   // Sample images, photos and icons can change between releases: network first, cached copy offline.
   const images = url.origin === location.origin && (url.pathname.startsWith('/specimens/') || url.pathname.startsWith('/photos/') || url.pathname.startsWith('/people/') || url.pathname.endsWith('.png') || url.pathname.endsWith('.svg'))
   if (!immutable && !images) return

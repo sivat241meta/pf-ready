@@ -28,3 +28,6 @@ dist-ssr
 .env.*
 !.env.example
 tools/gen/
+
+# copied from node_modules by tools/copy-ocr.mjs
+public/tesseract

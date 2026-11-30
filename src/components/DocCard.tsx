@@ -70,6 +70,7 @@ export function DocCard({
   onFile,
   onChange,
   all,
+  engine = 'nano',
 }: {
   kind: DocKind
   entry?: DocEntry
@@ -80,6 +81,8 @@ export function DocCard({
   onChange: (fields: DocFields) => void
   /** All documents, for live cross-checks of name, date of birth and gender. */
   all?: Partial<Record<DocKind, DocEntry>>
+  /** What reads the photo on this device: Gemini Nano, or the text scanner where Nano is missing. */
+  engine?: 'nano' | 'scanner'
 }) {
   const meta = DOC_META[kind]
   const look = DOC_LOOK[kind]
@@ -168,7 +171,7 @@ export function DocCard({
               </div>
             )
           )}
-          {busy && <ReadingSteps />}
+          {busy && <ReadingSteps engine={engine} />}
           {preview && !busy && (
             <span className="absolute bottom-2 right-2 rounded-md bg-white/95 px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow ring-1 ring-zinc-200">Replace photo</span>
           )}
@@ -282,7 +285,7 @@ export function DocCard({
 }
 
 /** The checking process, step by step, shown over the photo while Gemini Nano reads it. */
-function ReadingSteps() {
+function ReadingSteps({ engine }: { engine: 'nano' | 'scanner' }) {
   const [t, setT] = useState(0)
   useEffect(() => {
     const start = performance.now()
@@ -291,7 +294,7 @@ function ReadingSteps() {
   }, [])
   const steps = [
     { label: 'Photo stays on this device', done: true },
-    { label: 'Gemini Nano is reading', done: t > 1400 },
+    { label: engine === 'nano' ? 'Gemini Nano is reading' : 'Text scanner is reading', done: t > 1400 },
     { label: 'Checking every field', done: false },
   ]
   const current = steps.findIndex((x) => !x.done)

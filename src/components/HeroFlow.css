@@ -1,0 +1,149 @@
+/* Hero process scene: every element's resting style is its final state, so "no animation" still reads well. */
+.hf-stage {
+  animation: hf-fade 0.45s ease-out both;
+}
+@keyframes hf-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.hf-fly {
+  animation: hf-fly 0.75s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes hf-fly {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx, 0), var(--fy, 0)) rotate(var(--fr, 0deg)) scale(0.85);
+  }
+}
+.hf-pop {
+  animation: hf-pop 0.38s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes hf-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.hf-rise {
+  animation: hf-rise 0.5s ease-out both;
+}
+@keyframes hf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.hf-slide {
+  animation: hf-slide 0.45s ease-out both;
+}
+@keyframes hf-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+.hf-scan {
+  top: 40%;
+  animation: hf-scan 1.25s ease-in-out infinite alternate;
+}
+@keyframes hf-scan {
+  from {
+    top: -6%;
+  }
+  to {
+    top: 88%;
+  }
+}
+.hf-type {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  width: calc(var(--n) * 1ch);
+  animation: hf-type calc(var(--n) * 45ms) steps(var(--n)) both;
+}
+@keyframes hf-type {
+  from {
+    width: 0;
+  }
+}
+.hf-draw {
+  transform-origin: left center;
+  animation: hf-draw 0.6s ease-out both;
+}
+@keyframes hf-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+.hf-flash {
+  animation:
+    hf-pop 0.38s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+    hf-flash 0.55s ease-in-out 3 both;
+}
+@keyframes hf-flash {
+  50% {
+    box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.3);
+  }
+}
+.hf-ring {
+  animation: hf-ring 1.2s cubic-bezier(0.3, 0.8, 0.3, 1) 0.25s both;
+}
+@keyframes hf-ring {
+  from {
+    stroke-dashoffset: var(--c);
+  }
+}
+.hf-packet {
+  left: 100%;
+  transform: translateX(-100%);
+  animation: hf-packet 1.5s cubic-bezier(0.55, 0, 0.3, 1) both;
+}
+@keyframes hf-packet {
+  from {
+    left: 0;
+    transform: translateX(0);
+  }
+}
+.hf-progress {
+  transform-origin: left center;
+  transform: scaleX(var(--to));
+  animation: hf-progress linear both;
+}
+@keyframes hf-progress {
+  from {
+    transform: scaleX(var(--from));
+  }
+}
+.hf-pulse {
+  animation: hf-pulse 1.2s ease-in-out infinite;
+}
+@keyframes hf-pulse {
+  50% {
+    box-shadow: 0 0 0 4px rgba(19, 136, 8, 0.16);
+  }
+}
+.hf-spin {
+  animation: hf-spin 0.8s linear infinite;
+}
+@keyframes hf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hf-paused,
+.hf-paused * {
+  animation-play-state: paused !important;
+}
+.hf-static,
+.hf-static * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hf,
+  .hf * {
+    animation: none !important;
+  }
+}

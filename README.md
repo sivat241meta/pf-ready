@@ -16,7 +16,7 @@ PF Ready finds those mismatches in about 30 seconds, **before** you file. It doe
 
 | Step | Where it runs | Why there |
 |---|---|---|
-| Read the photos of Aadhaar, PAN, bank passbook and UAN profile into JSON | **Gemini Nano, on device** (`InferenceMode.ONLY_ON_DEVICE` + `responseConstraint` JSON schema) | These are the most sensitive documents an Indian worker owns. They never go to a server. With no on-device model, the app asks you to type the fields; it does **not** fall back to the cloud. |
+| Read the photos of Aadhaar, PAN, bank passbook and UAN profile into JSON | **Gemini Nano, on device** (`InferenceMode.ONLY_ON_DEVICE` + `responseConstraint` JSON schema) | These are the most sensitive documents an Indian worker owns. They never go to a server. Where a browser has no Gemini Nano (iPhone, Android, Safari, Firefox), a **text scanner runs on the device instead** (Tesseract.js as WebAssembly, served from this site), and fixed rules in `src/lib/ocrParse.ts` pick out the fields. It **never** falls back to the cloud. |
 | Compare every field across documents | **Plain TypeScript rules** (`src/lib/rules.ts`) | A claim decision must be exact and explainable. Verhoeff checksum, PAN and IFSC formats, name and date matching: the AI never decides. |
 | Write a short summary of what to do first | **Gemini, on device first** (`PREFER_ON_DEVICE`), cloud if needed | Works offline. Input is only issue codes such as `DOB_DAY_MONTH_SWAP`. |
 | Write the fix plan in **Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi or Bengali** | **Gemini in the cloud** (`ONLY_IN_CLOUD`, JSON schema) | Gemini Nano on the web has no Indian languages. The cloud gets **only issue codes plus our own English template text**, never a name, number or date. |
@@ -56,13 +56,13 @@ flowchart LR
    - **Arun:** the day and month of the date of birth are swapped in EPFO.
    - **Karthik:** initials differ, the bank account is in another name, and the exit date is not marked.
    - **Suresh:** EPFO has a different Aadhaar linked and the wrong gender, and bank KYC is not approved.
-3. With Gemini Nano available, the specimen images are read on device; you see the "On this device" badges. Without it, the sample values are filled in and marked "Typed by you", and the rest of the app works the same.
+3. With Gemini Nano available, the specimen images are read on device; you see the "On this device" badges. Without it (for example on a phone), the on-device text scanner reads them instead, and the rest of the app works the same.
    You can also **upload** your own photo or **take one with the camera** (in-app camera on a laptop, the phone's own camera on a phone). As you check each field, it shows whether it **matches** the other documents. If one or two letters differ (a likely misread), it offers the other documents' spelling.
 4. Click **Check my claim**. Each problem is explained in one plain sentence, with the values side by side. Then switch the fix plan to **தமிழ்**, **हिन्दी**, **తెలుగు**, **ಕನ್ನಡ**, **മലയാളം**, **मराठी** or **বাংলা**, then open the **privacy receipt**.
    Click **Write my request** to get a request letter for your employer's HR team. **Gemini in the cloud writes it from issue codes only, with blanks; this device fills the blanks** with your name, UAN and dates (highlighted in green).
 5. Turn off Wi-Fi and run it again. The checks and the English plan still work, and the Indian-language plans say they need the cloud.
 
-6. **On a phone:** open the same link. There is no on-device model in mobile browsers yet, so you type the fields (or tap a sample). The checks still run on the phone, and the short summary falls back to the cloud with issue codes only (`PREFER_ON_DEVICE`). You can add PF Ready to your home screen; after the first visit it opens offline.
+6. **On a phone:** open the same link. Mobile browsers have no Gemini Nano yet, so an on-device text scanner reads the photos instead. The photo still never leaves the phone, and the checks run on the phone too, and the short summary falls back to the cloud with issue codes only (`PREFER_ON_DEVICE`). You can add PF Ready to your home screen; after the first visit it opens offline.
 
 **To enable Gemini Nano:** Chrome 139+ on desktop with about 22 GB free disk. If it isn't already on, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` and restart. The first check downloads the model; the header shows the progress.
 
@@ -70,7 +70,7 @@ flowchart LR
 
 | | Laptop, desktop Chrome | Phone, any browser |
 |---|---|---|
-| Read document photos | Gemini Nano, on the laptop (`ONLY_ON_DEVICE`) | Not available; you type the fields. Photos are never uploaded |
+| Read document photos | Gemini Nano, on the laptop (`ONLY_ON_DEVICE`) | Text scanner on the phone (Tesseract.js, WebAssembly). Photos are never uploaded |
 | Compare fields, score, order the fixes | Code, on the laptop | Code, on the phone |
 | Two-line summary | Gemini Nano, on the laptop (`PREFER_ON_DEVICE`) | Gemini in the cloud, issue codes only |
 | Fix plan in English | Built-in text | Built-in text |
@@ -93,6 +93,8 @@ Everything in this repository was written during the #BuildHybridAI submission p
 
 ## Accuracy
 On-device extraction on the specimen set (5 people, 20 photo-realistic documents including front-and-back ID prints with a 16-digit VID, clean and deliberately bad photos, 3 runs): **98.9% of fields on clean photos and 98.5% on bad photos**, about 3 s per document. No Aadhaar number was missed; every other miss was one letter or digit that a cross-check flags. Aadhaar cards that also print a 16-digit VID are handled by "AI reads, code decides": the model lists every 4-4-4 number and code picks the one that passes the checksum. See [docs/results.md](docs/results.md).
+
+Without Gemini Nano (phones), the on-device text scanner and the fixed rules read **88 of 90 fields (97.8%)** on the 20 specimen photos; both misses were father's names, which no check uses. Run `npm run eval:ocr`. Real phone photos will score lower, so every field stays editable and is cross-checked against the other documents as you type.
 
 ## Limits, honestly
 - Gemini Nano runs only in **desktop** Chrome, and on the web it reads English, Japanese, Spanish, German and French. Indian documents usually have English text alongside the local language; Tamil-only fields are typed by hand.

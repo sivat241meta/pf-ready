@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { PERSONAS, img, personUrl, type Persona } from "../lib/samples";
 import { HeroDemo } from "./HeroDemo";
-import { Doodle, FloatCard, RotatingBadge, Sparkle } from "./Decor";
+import { HeroFlow } from "./HeroFlow";
+import { RotatingBadge, Sparkle } from "./Decor";
 import { HybridFlow } from "./HybridFlow";
 import { CountUp, Reveal, Swoosh, WordReveal, useScrollFill } from "./motion";
 import {
@@ -157,81 +158,11 @@ function Hero({
             <PlatformChip icon={<PhoneIcon />} label="iPhone" tone="text-zinc-900" />
           </div>
         </div>
-        <HeroVisual />
+        <div className="rise-2 min-w-0">
+          <HeroFlow />
+        </div>
       </div>
     </section>
-  );
-}
-
-/** Arun (fictional, AI-generated photo) in an oval frame, with floating cards from the real product. */
-function HeroVisual() {
-  return (
-    <div className="rise-2 relative mx-auto w-full min-w-0 max-w-[520px] py-6 lg:mr-0">
-      <div className="absolute left-1/2 top-1/2 -z-10 aspect-square w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-amber-200/70 via-white to-emerald-200/60 shadow-[inset_0_0_80px_rgba(255,255,255,.8)]" />
-      <div className="absolute left-1/2 top-1/2 -z-10 aspect-square w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-blue-300/70" />
-      <div className="relative mx-auto aspect-[3/4] w-[64%] overflow-hidden rounded-[999px] shadow-[0_40px_80px_-30px_rgba(24,24,27,.55)] ring-8 ring-white">
-        <img src={img("/photos/hero-portrait.jpg")} alt="Arun, a fictional factory supervisor, checking his PF claim on his laptop" className="size-full object-cover object-[60%_30%]" />
-      </div>
-
-      <FloatCard className="left-0 top-[10%] w-[200px] sm:-left-4">
-        <div className="flex items-center gap-2">
-          <img src={personUrl("B")} alt="" className="size-7 rounded-full object-cover" />
-          <div className="text-[11px] font-bold text-zinc-900">Reading Aadhaar</div>
-        </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-emerald-100">
-          <div className="bar-fill h-full rounded-full bg-emerald-600" />
-        </div>
-        <div className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
-          <span className="size-3"><LockIcon /></span> On this device · 2.1 s
-        </div>
-      </FloatCard>
-
-      <FloatCard className="right-0 top-[4%] sm:-right-2" delay={1.1}>
-        <div className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-full bg-emerald-600 p-1.5 text-white"><LockIcon /></span>
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Sent to cloud</div>
-            <div className="display text-lg leading-none text-zinc-900">0 fields</div>
-          </div>
-        </div>
-      </FloatCard>
-
-      <FloatCard className="-right-1 top-[46%] sm:-right-6" delay={2}>
-        <div className="flex items-center gap-2.5">
-          <div className="relative size-11">
-            <svg viewBox="0 0 44 44" className="size-full -rotate-90">
-              <circle cx="22" cy="22" r="17" fill="none" stroke="#f1f1f4" strokeWidth="5" />
-              <circle cx="22" cy="22" r="17" fill="none" stroke="#e11d48" strokeWidth="5" strokeLinecap="round" strokeDasharray={2 * Math.PI * 17} strokeDashoffset={2 * Math.PI * 17 * 0.25} />
-            </svg>
-            <span className="display absolute inset-0 flex items-center justify-center text-[13px] text-zinc-900">75</span>
-          </div>
-          <div>
-            <div className="text-[10px] font-semibold uppercase tracking-wide text-rose-600">Not ready yet</div>
-            <div className="text-[12px] font-bold text-zinc-900">1 issue found</div>
-          </div>
-        </div>
-      </FloatCard>
-
-      <FloatCard className="bottom-[6%] left-[2%] max-w-[230px] sm:-left-6" delay={0.6}>
-        <div className="flex items-start gap-2">
-          <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-rose-500 p-1 text-white"><CrossIcon /></span>
-          <div>
-            <div className="text-[12px] font-bold text-zinc-900">Day and month swapped</div>
-            <div className="font-mono text-[10px] text-zinc-500">Aadhaar 12-03 · EPFO 03-12</div>
-          </div>
-        </div>
-      </FloatCard>
-
-      <FloatCard className="bottom-[2%] right-[4%]" delay={1.6}>
-        <div className="flex items-center gap-2 text-[12px] font-semibold text-zinc-800">
-          <span className="flex size-6 items-center justify-center rounded-full bg-blue-600 p-1 text-white"><LangIcon /></span>
-          <span className="lang-ta leading-none">தமிழ் fix plan</span>
-        </div>
-      </FloatCard>
-
-      <Doodle className="-left-16 top-[48%] hidden h-16 w-24 lg:block" />
-      <Sparkle className="right-[18%] top-[30%] size-4" color="#1a3f94" delay={0.8} />
-    </div>
   );
 }
 
@@ -911,7 +842,7 @@ function Devices() {
             alt="A worker's hands holding a phone above a passbook and an ID card (fictional, AI-generated)"
             title="Android & iPhone"
             points={[
-              "Type the fields from your documents (about a minute)",
+              "Take or upload a photo: a text scanner reads it on the phone",
               "The same checks run on your phone; nothing is uploaded",
               "Add to home screen; opens offline after the first visit",
             ]}

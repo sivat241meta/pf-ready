@@ -9,13 +9,18 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "specimens": "python3 tools/make_specimens.py"
+    "specimens": "python3 tools/make_specimens.py",
+    "predev": "node tools/copy-ocr.mjs",
+    "prebuild": "node tools/copy-ocr.mjs",
+    "eval:ocr": "vitest run tools/ocr-eval.test.ts"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "firebase": "^13.4.0",
     "lucide-react": "^1.84.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -33,5 +38,5 @@
     "vitest": "^5.1.2"
   },
   "license": "Apache-2.0",
-  "description": "Check your PF claim before EPFO rejects it — Gemini Nano on device + Gemini in the cloud via Firebase AI Logic"
+  "description": "Check your PF claim before EPFO rejects it \u2014 Gemini Nano on device + Gemini in the cloud via Firebase AI Logic"
 }

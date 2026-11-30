@@ -12,7 +12,7 @@ export function HybridFlow() {
           <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:gap-0">
             <Node icon={<IdIcon />} tone="bg-emerald-500" title="4 photos" sub="Aadhaar, PAN, bank, UAN" />
             <Wire />
-            <Node icon={<SparkIcon />} tone="bg-emerald-600" title="Gemini Nano" sub="reads fields · 2 s" />
+            <Node icon={<SparkIcon />} tone="bg-emerald-600" title="Gemini Nano" sub="reads fields · phones: text scanner" />
             <Wire />
             <Node icon={<GearIcon />} tone="bg-zinc-800" title="Rules in code" sub="match grid + score" />
             <Wire />

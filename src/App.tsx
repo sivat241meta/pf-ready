@@ -15,6 +15,7 @@ import { MatchGrid, Verdict } from './components/Results'
 import { ReceiptButton, ReceiptDrawer } from './components/Receipt'
 import { NetSection, ProofCard } from './components/Proof'
 import { Letter } from './components/Letter'
+import { scanDoc, warmUpScanner } from './lib/ocr'
 import { BackToTop, ScrollProgress } from './components/motion'
 import { BankIcon, Button, Card, CardIcon, CheckIcon, IdIcon, UserIcon, LaptopIcon, LockIcon, Logo, PhoneIcon, PrintIcon, ShareIcon, cx } from './components/ui'
 
@@ -67,6 +68,7 @@ export default function App() {
     Promise.race([nanoStatus(), new Promise<NanoStatus>((r) => setTimeout(() => r('unavailable'), 3000))]).then((n) => {
       setNano(n)
       setNanoKnown(true)
+      if (n !== 'available') warmUpScanner()
     })
     const on = () => setOnline(true)
     const off = () => setOnline(false)
@@ -103,7 +105,9 @@ export default function App() {
       const img = await toJpeg(blob)
       setPreviews((p) => ({ ...p, [kind]: img.previewUrl }))
       setPhotoBytes((p) => ({ ...p, [kind]: Math.round(img.base64.length * 0.75) }))
-      const r = await extractDoc(nanoRef.current === 'available' ? models : null, kind, img)
+      // Gemini Nano first; where this browser has none (iPhone, Android, Safari), the on-device text scanner.
+      let r = nanoRef.current === 'available' && models ? await extractDoc(models, kind, img) : null
+      if (!r || r.source === 'manual') r = await scanDoc(kind, blob)
       setDocs((d) => ({ ...d, [kind]: { kind, fields: { ...d[kind]?.fields, ...r.fields }, source: r.source, ms: r.ms } }))
       return r
     } catch (e) {
@@ -242,7 +246,8 @@ export default function App() {
                   entry={docs[k]}
                   preview={previews[k]}
                   busy={!!busy[k]}
-                  canRead={nanoKnown ? nano === 'available' && !!models : true}
+                  canRead
+                  engine={nano === 'available' && models ? 'nano' : 'scanner'}
                   all={docs}
                   onFile={(f) => readImage(k, f)}
                   onChange={(fields: DocFields) => setDocs((d) => ({ ...d, [k]: { kind: k, fields, source: d[k]?.source === 'on_device' ? 'on_device' : 'manual', ms: d[k]?.ms ?? 0 } }))}
@@ -433,8 +438,8 @@ function DeviceNotice({ status, known, hasFirebase, progress }: { status: NanoSt
     )
   }
   return (
-    <Notice tone="amber" icon={<PhoneIcon />}>
-      <b>This browser has no on-device AI yet</b>, so photos are not read automatically and are never uploaded. Type the values from each document: the checks still run on this device. For automatic reading, open PF Ready in Chrome on a laptop.
+    <Notice tone="emerald" icon={<PhoneIcon />}>
+      <b>Photos are read right here by a text scanner.</b> This browser has no Gemini Nano yet, so PF Ready uses a scanner that runs on your phone. Nothing is uploaded. Check each field after it fills.
     </Notice>
   )
 }
