@@ -143,6 +143,28 @@ export const FIX_EN: Record<IssueCode, FixStep> = {
   },
 }
 
-export type Lang = 'en' | 'ta' | 'hi'
+export type Lang = 'en' | 'ta' | 'hi' | 'te' | 'kn' | 'ml' | 'mr' | 'bn'
 
-export const LANG_LABEL: Record<Lang, string> = { en: 'English', ta: 'தமிழ்', hi: 'हिन्दी' }
+/** Each language in its own script, as the user would look for it. */
+export const LANG_LABEL: Record<Lang, string> = {
+  en: 'English',
+  ta: 'தமிழ்',
+  hi: 'हिन्दी',
+  te: 'తెలుగు',
+  kn: 'ಕನ್ನಡ',
+  ml: 'മലയാളം',
+  mr: 'मराठी',
+  bn: 'বাংলা',
+}
+
+/** English name of each language, for prompts and the privacy receipt. */
+export const LANG_NAME: Record<Lang, string> = {
+  en: 'English',
+  ta: 'Tamil',
+  hi: 'Hindi',
+  te: 'Telugu',
+  kn: 'Kannada',
+  ml: 'Malayalam',
+  mr: 'Marathi',
+  bn: 'Bengali',
+}

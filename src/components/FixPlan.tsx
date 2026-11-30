@@ -1,7 +1,7 @@
 import type { FixStep, Lang } from '../lib/fixplan'
 import { FIX_EN, LANG_LABEL } from '../lib/fixplan'
 import type { Finding, Source } from '../lib/types'
-import { Card, SourceBadge, WifiOffIcon, cx } from './ui'
+import { Card, LangIcon, SourceBadge, WifiOffIcon, cx } from './ui'
 
 export function FixPlan({
   findings,
@@ -23,29 +23,35 @@ export function FixPlan({
   const sev = new Map(findings.map((f) => [f.code, f.severity]))
   return (
     <Card id="fix-plan" className="rise overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-zinc-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
-        <div>
-          <h3 className="display text-lg text-zinc-900">Your fix plan</h3>
-          <p className="text-xs text-zinc-500">In order: fix the first one first. Translations get issue codes only.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <div role="tablist" aria-label="Language" className="no-print grid w-full grid-cols-3 rounded-xl bg-zinc-100 p-1 sm:inline-flex sm:w-auto">
-            {(Object.keys(LANG_LABEL) as Lang[]).map((l) => (
-              <button
-                key={l}
-                role="tab"
-                aria-selected={lang === l}
-                onClick={() => onLang(l)}
-                className={cx(
-                  'rounded-lg px-3 py-1.5 text-sm font-semibold transition',
-                  lang === l ? 'bg-white text-emerald-700 shadow-sm' : 'text-zinc-500 hover:text-zinc-800',
-                  l !== 'en' && `lang-${l}`,
-                )}
-              >
-                {LANG_LABEL[l]}
-              </button>
-            ))}
+      <div className="border-b border-zinc-100 px-5 py-4 md:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h3 className="display text-lg text-zinc-900">Your fix plan</h3>
+            <p className="text-xs text-zinc-500">In order: fix the first one first. Other languages come from Gemini in the cloud, which gets issue codes only.</p>
           </div>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+            <span className="size-3.5 text-blue-600">
+              <LangIcon />
+            </span>
+            8 languages
+          </span>
+        </div>
+        <div role="tablist" aria-label="Language" className="no-print mt-3 flex flex-wrap gap-1.5">
+          {(Object.keys(LANG_LABEL) as Lang[]).map((l) => (
+            <button
+              key={l}
+              role="tab"
+              aria-selected={lang === l}
+              onClick={() => onLang(l)}
+              className={cx(
+                'rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset transition',
+                lang === l ? 'bg-emerald-600 text-white ring-emerald-600 shadow-sm' : 'bg-white text-zinc-600 ring-zinc-200 hover:ring-emerald-300 hover:text-zinc-900',
+                l !== 'en' && `lang-${l} leading-tight`,
+              )}
+            >
+              {LANG_LABEL[l]}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -54,7 +60,7 @@ export function FixPlan({
           <span className="size-4 shrink-0">
             <WifiOffIcon />
           </span>
-          You are offline. Tamil and Hindi need the cloud (Gemini Nano has no Tamil yet), so the plan is shown in English. The checks above still ran on this laptop.
+          You are offline. Indian languages need the cloud (Gemini Nano on the web has no Tamil or Hindi yet), so the plan is shown in English. The checks above still ran on this device.
         </div>
       )}
 

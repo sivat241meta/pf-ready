@@ -32,7 +32,7 @@ export const RULE_TEXT: Record<IssueCode, string> = {
   GENDER_MISMATCH: 'Gender must match Aadhaar',
   AADHAAR_INVALID: 'Aadhaar number fails the official checksum',
   AADHAAR_LAST4_MISMATCH: 'Aadhaar linked to UAN is a different number',
-  PAN_FORMAT_INVALID: 'PAN must look like AAAAA9999A',
+  PAN_FORMAT_INVALID: 'PAN must be 5 letters, 4 digits, then 1 letter',
   PAN_NOT_INDIVIDUAL: '4th letter of a personal PAN is P',
   PAN_SURNAME_LETTER: '5th letter of PAN is usually your surname initial',
   PAN_NAME_MISMATCH: 'PAN name differs from Aadhaar — PAN-Aadhaar link may fail',

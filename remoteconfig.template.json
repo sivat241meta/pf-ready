@@ -11,7 +11,7 @@
       "valueType": "STRING"
     },
     "languages": {
-      "defaultValue": { "value": "en,ta,hi" },
+      "defaultValue": { "value": "en,ta,hi,te,kn,ml,mr,bn" },
       "description": "Fix-plan languages offered in the UI",
       "valueType": "STRING"
     }

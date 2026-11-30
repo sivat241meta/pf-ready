@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildSummaryPrompt, buildTranslatePrompt, extractSchema, parseFields, pickAadhaar } from './ai'
-import { FIX_EN } from './fixplan'
+import { FIX_EN, LANG_NAME } from './fixplan'
 import { assertNoPII } from './pii'
 import type { IssueCode } from './types'
 
@@ -81,8 +81,17 @@ describe('cloud prompts carry no personal data', () => {
   it('summary prompt passes the PII guard', () => {
     expect(() => assertNoPII(buildSummaryPrompt(all, false))).not.toThrow()
   })
-  it('translation prompts pass the PII guard', () => {
-    expect(() => assertNoPII(buildTranslatePrompt(all.map((c) => FIX_EN[c]), 'ta'))).not.toThrow()
-    expect(() => assertNoPII(buildTranslatePrompt(all.map((c) => FIX_EN[c]), 'hi'))).not.toThrow()
+  it('translation prompts for all 7 Indian languages pass the PII guard', () => {
+    for (const l of ['ta', 'hi', 'te', 'kn', 'ml', 'mr', 'bn'] as const) {
+      const p = buildTranslatePrompt(all.map((c) => FIX_EN[c]), l)
+      expect(() => assertNoPII(p)).not.toThrow()
+      expect(p).toContain(LANG_NAME[l])
+    }
+  })
+  it('summary prompts (ready, warnings only, blocked) pass the PII guard and name the first fix', () => {
+    expect(() => assertNoPII(buildSummaryPrompt([], true))).not.toThrow()
+    const p = buildSummaryPrompt(['DOB_DAY_MONTH_SWAP'], false)
+    expect(p).toContain(FIX_EN.DOB_DAY_MONTH_SWAP.title)
+    expect(p).toContain('exactly 2 short sentences')
   })
 })

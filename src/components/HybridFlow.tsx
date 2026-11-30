@@ -28,11 +28,11 @@ export function HybridFlow() {
 
         {/* cloud side */}
         <div className="bg-gradient-to-br from-white to-blue-50 p-5 md:p-6">
-          <Zone icon={<CloudIcon />} tone="text-blue-700" title="Cloud" note="Only when you ask for தமிழ் / हिन्दी" />
+          <Zone icon={<CloudIcon />} tone="text-blue-700" title="Cloud" note="Only when you pick an Indian language" />
           <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center md:gap-0">
             <Node icon={<CloudIcon />} tone="bg-blue-600" title="Gemini" sub="App Check protected" />
             <Wire tone="blue" />
-            <Node icon={<LangIcon />} tone="bg-indigo-600" title="Fix plan" sub="Tamil or Hindi" />
+            <Node icon={<LangIcon />} tone="bg-indigo-600" title="Fix plan" sub="7 Indian languages" />
           </div>
         </div>
       </div>

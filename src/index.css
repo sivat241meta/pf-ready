@@ -93,8 +93,26 @@ body {
   line-height: 1.7;
 }
 :lang(hi),
-.lang-hi {
+.lang-hi,
+:lang(mr),
+.lang-mr {
   font-family: 'Noto Sans Devanagari', var(--font-sans);
+  line-height: 1.7;
+}
+.lang-te {
+  font-family: 'Noto Sans Telugu', var(--font-sans);
+  line-height: 1.7;
+}
+.lang-kn {
+  font-family: 'Noto Sans Kannada', var(--font-sans);
+  line-height: 1.7;
+}
+.lang-ml {
+  font-family: 'Noto Sans Malayalam', var(--font-sans);
+  line-height: 1.7;
+}
+.lang-bn {
+  font-family: 'Noto Sans Bengali', var(--font-sans);
   line-height: 1.7;
 }
 

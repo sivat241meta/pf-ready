@@ -19,7 +19,7 @@ PF Ready finds those mismatches in about 30 seconds, **before** you file. It doe
 | Read the photos of Aadhaar, PAN, bank passbook and UAN profile into JSON | **Gemini Nano, on device** (`InferenceMode.ONLY_ON_DEVICE` + `responseConstraint` JSON schema) | These are the most sensitive documents an Indian worker owns. They never go to a server. With no on-device model, the app asks you to type the fields; it does **not** fall back to the cloud. |
 | Compare every field across documents | **Plain TypeScript rules** (`src/lib/rules.ts`) | A claim decision must be exact and explainable. Verhoeff checksum, PAN and IFSC formats, name and date matching: the AI never decides. |
 | Write a short summary of what to do first | **Gemini, on device first** (`PREFER_ON_DEVICE`), cloud if needed | Works offline. Input is only issue codes such as `DOB_DAY_MONTH_SWAP`. |
-| Write the fix plan in **Tamil or Hindi** | **Gemini in the cloud** (`ONLY_IN_CLOUD`, JSON schema) | Gemini Nano on the web has no Tamil or Hindi. The cloud gets **only issue codes plus our own English template text**, never a name, number or date. |
+| Write the fix plan in **Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi or Bengali** | **Gemini in the cloud** (`ONLY_IN_CLOUD`, JSON schema) | Gemini Nano on the web has no Indian languages. The cloud gets **only issue codes plus our own English template text**, never a name, number or date. |
 
 Every step is logged in a **privacy receipt** in the app:
 - where each step ran (on device, code or cloud) and how long it took
@@ -34,7 +34,7 @@ flowchart LR
   N -->|fields JSON| R[Rules in code<br/>match grid + score]
   R -->|issue codes only| G{PII guard}
   G -->|PREFER_ON_DEVICE| S[Summary]
-  G -->|ONLY_IN_CLOUD| T[Tamil / Hindi<br/>fix plan]
+  G -->|ONLY_IN_CLOUD| T[Fix plan in 7<br/>Indian languages]
   R --> F[Firestore: anonymous counts,<br/>rule enforces piiFieldsToCloud == 0]
   RC[Remote Config:<br/>cloud model, rules version] --> G
 ```
@@ -56,8 +56,8 @@ flowchart LR
    - **Karthik:** initials differ, the bank account is in another name, and the exit date is not marked.
    - **Suresh:** EPFO has a different Aadhaar linked and the wrong gender, and bank KYC is not approved.
 3. With Gemini Nano available, the specimen images are read on device; you see the "On this device" badges. Without it, the sample values are filled in and marked "Typed by you", and the rest of the app works the same.
-4. Click **Check my claim**, then switch the fix plan to **தமிழ்** or **हिन्दी**, then open the **privacy receipt**.
-5. Turn off Wi-Fi and run it again. The checks and the English plan still work, and Tamil and Hindi say they need the cloud.
+4. Click **Check my claim**, then switch the fix plan to **தமிழ்**, **हिन्दी**, **తెలుగు**, **ಕನ್ನಡ**, **മലയാളം**, **मराठी** or **বাংলা**, then open the **privacy receipt**.
+5. Turn off Wi-Fi and run it again. The checks and the English plan still work, and the Indian-language plans say they need the cloud.
 
 6. **On a phone:** open the same link. There is no on-device model in mobile browsers yet, so you type the fields (or tap a sample). The checks still run on the phone, and the short summary falls back to the cloud with issue codes only (`PREFER_ON_DEVICE`). You can add PF Ready to your home screen; after the first visit it opens offline.
 
@@ -71,11 +71,11 @@ flowchart LR
 | Compare fields, score, order the fixes | Code, on the laptop | Code, on the phone |
 | Two-line summary | Gemini Nano, on the laptop (`PREFER_ON_DEVICE`) | Gemini in the cloud, issue codes only |
 | Fix plan in English | Built-in text | Built-in text |
-| Fix plan in Tamil / Hindi | Gemini in the cloud, issue codes only (`ONLY_IN_CLOUD`) | Same |
+| Fix plan in 7 Indian languages | Gemini in the cloud, issue codes only (`ONLY_IN_CLOUD`) | Same |
 
-**Offline:** after the first visit a small service worker (`public/sw.js`) lets the app open without a network. It caches only the app's own files, never photos or fields. Reading, checking, the score and the English plan all work offline; Tamil and Hindi say they need the cloud.
+**Offline:** after the first visit a small service worker (`public/sw.js`) lets the app open without a network. It caches only the app's own files, never photos or fields. Reading, checking, the score and the English plan all work offline; the Indian-language plans say they need the cloud.
 
-**Online only:** the first page load, the one-time Gemini Nano download in Chrome, the Tamil/Hindi plan, Firebase sign-in, App Check, Remote Config and the anonymous usage count.
+**Online only:** the first page load, the one-time Gemini Nano download in Chrome, the Indian-language plans, Firebase sign-in, App Check, Remote Config and the anonymous usage count.
 
 ## Run locally
 ```bash
@@ -94,4 +94,5 @@ On-device extraction on the specimen set (5 people, 20 photo-realistic documents
 ## Limits, honestly
 - Gemini Nano runs only in **desktop** Chrome, and on the web it reads English, Japanese, Spanish, German and French. Indian documents usually have English text alongside the local language; Tamil-only fields are typed by hand.
 - The rules come from public guidance ([docs/sources.md](docs/sources.md)). PF Ready is an independent tool, not affiliated with EPFO, UIDAI or the Income Tax Department. Always confirm on the official portal.
+- The Android robot is reproduced from work created and shared by Google (CC BY 3.0). Photos of people are AI-generated with Gemini and show fictional people.
 - All people, numbers and documents in this repository are fictional **SPECIMEN** data. The portraits are drawn in code (`tools/make_specimens.py`).

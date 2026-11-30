@@ -25,7 +25,7 @@ import {
   CloudIcon,
   LogoMark,
   AndroidIcon,
-  AppleIcon,
+  PhoneIcon,
 } from "./ui";
 
 const REPO = "https://github.com/sivat241meta/pf-ready";
@@ -154,7 +154,7 @@ function Hero({
             <span>Free · no sign-up · works on</span>
             <PlatformChip icon={<LaptopIcon />} label="Laptop · Chrome" />
             <PlatformChip icon={<AndroidIcon />} label="Android" tone="text-[#3ddc84]" />
-            <PlatformChip icon={<AppleIcon />} label="iPhone" tone="text-zinc-900" />
+            <PlatformChip icon={<PhoneIcon />} label="iPhone" tone="text-zinc-900" />
           </div>
         </div>
         <HeroVisual />
@@ -240,7 +240,7 @@ function SeeItWork() {
   const points: [ReactNode, string, string][] = [
     [<SparkIcon key="a" />, "Reads on your laptop", "Gemini Nano turns each photo into fields inside Chrome. Nothing is uploaded."],
     [<GearIcon key="b" />, "Code decides", "Fixed rules compare every field and find the mismatch. The AI never decides."],
-    [<LangIcon key="c" />, "Your language", "A fix plan in English, Tamil or Hindi, written from an issue code only."],
+    [<LangIcon key="c" />, "Your language", "A fix plan in English and 7 Indian languages, written from an issue code only."],
     [<LockIcon key="d" />, "Proof on screen", "A receipt and a live network check show what left the device: nothing personal."],
   ];
   return (
@@ -472,7 +472,7 @@ function HowItWorks() {
   const steps = [
     { n: "01", title: "Add four photos", text: "Aadhaar, PAN, bank passbook or cheque, and your UAN profile. Gemini Nano reads each one inside Chrome and fills the fields. You can correct anything.", badge: <SourceBadge source="on_device" />, tone: "bg-emerald-500" },
     { n: "02", title: "Plain code compares", text: "Fixed rules check name, date of birth, gender, Aadhaar checksum, PAN, IFSC, bank account, exit date and KYC. The AI never decides your claim.", badge: <SourceBadge source="code" />, tone: "bg-zinc-800" },
-    { n: "03", title: "Fix plan in your language", text: "What to fix first, where on the portal, and who approves it. English on device; தமிழ் and हिन्दी from Gemini in the cloud, which sees only issue codes.", badge: <SourceBadge source="in_cloud" />, tone: "bg-blue-600" },
+    { n: "03", title: "Fix plan in your language", text: "What to fix first, where on the portal, and who approves it. English on device; தமிழ், हिन्दी, తెలుగు, ಕನ್ನಡ, മലയാളം, मराठी and বাংলা from Gemini in the cloud, which sees only issue codes.", badge: <SourceBadge source="in_cloud" />, tone: "bg-blue-600" },
     { n: "04", title: "Proof, not promises", text: "A privacy receipt lists where every step ran, and a live network check shows that none of your values left the device.", badge: <SourceBadge source="on_device" />, tone: "bg-saffron" },
   ];
   const [line, fill] = useScrollFill<HTMLOListElement>();
@@ -587,7 +587,7 @@ function WhereItRuns() {
       data: "Issue codes only.",
     },
     {
-      step: "Fix plan in Tamil or Hindi",
+      step: "Fix plan in an Indian language",
       where: "cloud",
       mode: "ONLY_IN_CLOUD",
       offline: false,
@@ -689,7 +689,7 @@ function WhereItRuns() {
 const FIREBASE = [
   { name: "Firebase AI Logic", note: "one SDK, three inference modes", tone: "emerald" },
   { name: "Gemini Nano in Chrome", note: "reads documents on device", tone: "teal" },
-  { name: "Gemini in the cloud", note: "Tamil and Hindi plans", tone: "blue" },
+  { name: "Gemini in the cloud", note: "plans in 7 Indian languages", tone: "blue" },
   { name: "App Check", note: "reCAPTCHA Enterprise", tone: "saffron" },
   { name: "Remote Config", note: "model and rules version", tone: "emerald" },
   { name: "Authentication", note: "anonymous, no sign-up", tone: "blue" },
@@ -897,7 +897,7 @@ function Devices() {
             icon={
               <span className="flex items-center gap-0.5">
                 <span className="size-4 text-[#3ddc84]"><AndroidIcon /></span>
-                <span className="size-4 text-zinc-900"><AppleIcon /></span>
+                <span className="size-4 text-zinc-900"><PhoneIcon /></span>
               </span>
             }
             photo={img("/photos/phone.jpg")}

@@ -13,7 +13,7 @@ const SCENES = [
   { ms: 6400, step: 'Read', caption: 'Gemini Nano reads the photo on your laptop', tone: 'text-emerald-700', icon: <SparkIcon /> },
   { ms: 4200, step: 'All four', caption: 'All four documents. No upload, even offline', tone: 'text-emerald-700', icon: <WifiOffIcon /> },
   { ms: 5200, step: 'Compare', caption: 'Plain code finds the mismatch, not the AI', tone: 'text-zinc-800', icon: <GearIcon /> },
-  { ms: 4600, step: 'Fix plan', caption: 'Fix plan in Tamil or Hindi from the cloud', tone: 'text-blue-700', icon: <LangIcon /> },
+  { ms: 4600, step: 'Fix plan', caption: 'Fix plan in Tamil, Hindi and 6 more from the cloud', tone: 'text-blue-700', icon: <LangIcon /> },
   { ms: 5200, step: 'Proof', caption: 'Proof: the cloud saw only an issue code', tone: 'text-emerald-700', icon: <LockIcon /> },
 ] as const
 const TICK = 50

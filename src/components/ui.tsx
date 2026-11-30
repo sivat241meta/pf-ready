@@ -220,15 +220,6 @@ export function AndroidIcon() {
   )
 }
 
-/** Apple mark, used only to say "works on iPhone". */
-export function AppleIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-full" fill="currentColor" aria-hidden>
-      <path d="M16.37 12.6c-.02-2.24 1.83-3.32 1.91-3.37-1.04-1.52-2.66-1.73-3.24-1.75-1.38-.14-2.69.81-3.39.81-.7 0-1.78-.79-2.92-.77-1.5.02-2.89.87-3.66 2.22-1.56 2.71-.4 6.72 1.12 8.92.74 1.07 1.63 2.28 2.79 2.24 1.12-.05 1.54-.72 2.89-.72 1.35 0 1.73.72 2.92.7 1.2-.02 1.97-1.09 2.7-2.17.85-1.24 1.2-2.45 1.22-2.51-.03-.01-2.33-.9-2.34-3.55zM14.14 6.02c.62-.75 1.03-1.78.92-2.82-.89.04-1.97.59-2.6 1.34-.57.66-1.07 1.72-.94 2.74.99.08 2-.5 2.62-1.26z" />
-    </svg>
-  )
-}
-
 /** Chrome-on-laptop mark: a laptop outline (no browser logo). */
 
 export function LogoMark({ className = 'size-9' }: { className?: string }) {

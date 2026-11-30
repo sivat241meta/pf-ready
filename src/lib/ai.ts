@@ -8,7 +8,8 @@ import {
   type Part,
 } from 'firebase/ai'
 import type { DocFields, DocKind, Gender, IssueCode, Source } from './types'
-import { FIX_EN, type FixStep, type Lang } from './fixplan'
+import { FIX_EN, LANG_NAME, type FixStep, type Lang } from './fixplan'
+import { RULE_TEXT } from './rules'
 import { assertNoPII } from './pii'
 import { isValidAadhaar, toIsoDate } from './validators'
 import { logStep } from './receipt'
@@ -249,21 +250,41 @@ async function extractDocNow(
 
 // ---------- Explanations (cloud gets ISSUE CODES + our own static text only)
 
+/**
+ * Two-sentence summary. The model gets each problem in plain words and the first fix step
+ * (our own static text), never a name, number or date, and strict rules so it stays concrete.
+ */
 export function buildSummaryPrompt(codes: IssueCode[], ready: boolean): string {
+  if (codes.length === 0) {
+    return [
+      'You help an Indian provident fund member before they file a withdrawal claim.',
+      'All their records match: name, date of birth, Aadhaar, PAN, bank account and exit date.',
+      'Write exactly 2 short sentences, at most 30 words in total: say their records match, then say they can file the claim on the EPFO member portal now.',
+      'Plain English. No greeting. Do not say "we" or "our". Do not mention any names, numbers or dates.',
+    ].join(' ')
+  }
+  const first = FIX_EN[codes[0]]
+  const problems = codes.map((c, i) => `${i + 1}) ${RULE_TEXT[c]}`).join('; ')
   return [
     'You help an Indian provident fund member before they file a withdrawal claim.',
     ready
-      ? 'No blocking problems were found.'
-      : 'These problems were found by fixed rules (codes): ' + codes.join(', ') + '.',
-    'Write 2 short, calm sentences in plain English telling them what this means and what to do first.',
-    'Do not invent rules. Do not mention any names, numbers or dates.',
+      ? `No problem blocks the claim, but these are worth checking: ${problems}.`
+      : `These problems would get the claim returned: ${problems}.`,
+    `The first thing to fix is: "${first.title}", done at: ${first.where}, by: ${first.who}.`,
+    'Write exactly 2 short sentences, at most 40 words in total.',
+    ready
+      ? 'Sentence 1: say no problem blocks the claim and name what is worth checking. Sentence 2: say what to check first and where.'
+      : `Sentence 1: say ${codes.length === 1 ? 'this one problem' : `these ${codes.length} problems`} would get the claim returned and name the first one in plain words. Sentence 2: say the first fix and where to do it.`,
+    'Plain, calm English for an ordinary worker. No greeting, no apology. Do not say "we", "our system" or "formatted". Do not invent rules. Do not mention any names, numbers or dates.',
   ].join(' ')
 }
 
 export async function summarize(models: Models | null, codes: IssueCode[], ready: boolean): Promise<{ text: string; source: Source }> {
-  const fallback = ready
-    ? 'Your documents agree with each other. You are ready to file your claim.'
-    : `Fix ${codes.length === 1 ? 'this issue' : 'these issues'} before you file, starting from the top. Each one is a common reason PF claims are returned.`
+  const fallback = codes.length === 0
+    ? 'Your records match across all four documents. You can file your claim on the EPFO member portal.'
+    : ready
+      ? `Nothing blocks your claim, but check this first: ${FIX_EN[codes[0]].title.toLowerCase()}. It is done at ${FIX_EN[codes[0]].where}.`
+      : `${codes.length === 1 ? 'One problem' : `${codes.length} problems`} would get this claim returned. Start with: ${FIX_EN[codes[0]].title.toLowerCase()}, at ${FIX_EN[codes[0]].where}.`
   if (!models) return { text: fallback, source: 'code' }
   const prompt = buildSummaryPrompt(codes, ready)
   assertNoPII(prompt)
@@ -282,7 +303,7 @@ export async function summarize(models: Models | null, codes: IssueCode[], ready
 }
 
 export function buildTranslatePrompt(steps: FixStep[], lang: Exclude<Lang, 'en'>): string {
-  const target = lang === 'ta' ? 'Tamil' : 'Hindi'
+  const target = LANG_NAME[lang]
   return [
     `Translate these provident fund fix steps into simple, friendly ${target} for an ordinary worker.`,
     'Keep each code unchanged. Keep portal menu names (like Manage, KYC, Modify Basic Details) in English inside the sentence.',
@@ -306,12 +327,12 @@ export async function translateSteps(
     const ms = Math.round(performance.now() - t0)
     const parsed = JSON.parse(stripFences(res.response.text())) as { steps?: { code: IssueCode; title: string; body: string }[] }
     const source = toSource(res.response.inferenceSource, 'in_cloud')
-    logStep({ step: `Fix plan in ${lang === 'ta' ? 'Tamil' : 'Hindi'}`, source, ms, sentToCloud: 0, payload: codes.join(',') })
+    logStep({ step: `Fix plan in ${LANG_NAME[lang]}`, source, ms, sentToCloud: 0, payload: codes.join(',') })
     const byCode = new Map((parsed.steps ?? []).map((s) => [s.code, s]))
     return { steps: codes.map((c) => byCode.get(c) ?? FIX_EN[c]), source }
   } catch (e) {
     console.warn('[pf-ready] translation failed', e)
-    logStep({ step: `Fix plan in ${lang === 'ta' ? 'Tamil' : 'Hindi'}`, source: 'code', ms: 0, sentToCloud: 0, note: 'Cloud unavailable — showing English' })
+    logStep({ step: `Fix plan in ${LANG_NAME[lang]}`, source: 'code', ms: 0, sentToCloud: 0, note: 'Cloud unavailable — showing English' })
     return null
   }
 }
