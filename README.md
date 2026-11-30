@@ -53,11 +53,27 @@ flowchart LR
    - **Meena:** everything matches.
    - **Arun:** the day and month of the date of birth are swapped in EPFO.
    - **Karthik:** initials differ, the bank account is in another name, and the exit date is not marked.
-3. With Gemini Nano available, the specimen images are read on device; you see the "On this laptop" badges. Without it, the sample values are filled in and marked "Typed by you", and the rest of the app works the same.
+3. With Gemini Nano available, the specimen images are read on device; you see the "On this device" badges. Without it, the sample values are filled in and marked "Typed by you", and the rest of the app works the same.
 4. Click **Check my claim**, then switch the fix plan to **தமிழ்** or **हिन्दी**, then open the **privacy receipt**.
 5. Turn off Wi-Fi and run it again. The checks and the English plan still work, and Tamil and Hindi say they need the cloud.
 
+6. **On a phone:** open the same link. There is no on-device model in mobile browsers yet, so you type the fields (or tap a sample). The checks still run on the phone, and the short summary falls back to the cloud with issue codes only (`PREFER_ON_DEVICE`). You can add PF Ready to your home screen; after the first visit it opens offline.
+
 **To enable Gemini Nano:** Chrome 139+ on desktop with about 22 GB free disk. If it isn't already on, enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input` and restart. The first check downloads the model; the header shows the progress.
+
+## Which device, online or offline
+
+| | Laptop, desktop Chrome | Phone, any browser |
+|---|---|---|
+| Read document photos | Gemini Nano, on the laptop (`ONLY_ON_DEVICE`) | Not available; you type the fields. Photos are never uploaded |
+| Compare fields, score, order the fixes | Code, on the laptop | Code, on the phone |
+| Two-line summary | Gemini Nano, on the laptop (`PREFER_ON_DEVICE`) | Gemini in the cloud, issue codes only |
+| Fix plan in English | Built-in text | Built-in text |
+| Fix plan in Tamil / Hindi | Gemini in the cloud, issue codes only (`ONLY_IN_CLOUD`) | Same |
+
+**Offline:** after the first visit a small service worker (`public/sw.js`) lets the app open without a network. It caches only the app's own files, never photos or fields. Reading, checking, the score and the English plan all work offline; Tamil and Hindi say they need the cloud.
+
+**Online only:** the first page load, the one-time Gemini Nano download in Chrome, the Tamil/Hindi plan, Firebase sign-in, App Check, Remote Config and the anonymous usage count.
 
 ## Run locally
 ```bash

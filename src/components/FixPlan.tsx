@@ -1,5 +1,5 @@
 import type { FixStep, Lang } from '../lib/fixplan'
-import { LANG_LABEL } from '../lib/fixplan'
+import { FIX_EN, LANG_LABEL } from '../lib/fixplan'
 import type { Finding, Source } from '../lib/types'
 import { Card, SourceBadge, WifiOffIcon, cx } from './ui'
 
@@ -22,14 +22,14 @@ export function FixPlan({
 }) {
   const sev = new Map(findings.map((f) => [f.code, f.severity]))
   return (
-    <Card className="rise overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-slate-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <Card id="fix-plan" className="rise overflow-hidden">
+      <div className="flex flex-col gap-3 border-b border-zinc-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
         <div>
-          <h3 className="text-base font-bold text-slate-900">Your fix plan</h3>
-          <p className="text-xs text-slate-500">In order — fix the first one first. Translations get issue codes only.</p>
+          <h3 className="display text-lg text-zinc-900">Your fix plan</h3>
+          <p className="text-xs text-zinc-500">In order: fix the first one first. Translations get issue codes only.</p>
         </div>
         <div className="flex items-center gap-2">
-          <div role="tablist" aria-label="Language" className="inline-flex rounded-xl bg-slate-100 p-1">
+          <div role="tablist" aria-label="Language" className="no-print grid w-full grid-cols-3 rounded-xl bg-zinc-100 p-1 sm:inline-flex sm:w-auto">
             {(Object.keys(LANG_LABEL) as Lang[]).map((l) => (
               <button
                 key={l}
@@ -38,7 +38,7 @@ export function FixPlan({
                 onClick={() => onLang(l)}
                 className={cx(
                   'rounded-lg px-3 py-1.5 text-sm font-semibold transition',
-                  lang === l ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-500 hover:text-slate-800',
+                  lang === l ? 'bg-white text-emerald-700 shadow-sm' : 'text-zinc-500 hover:text-zinc-800',
                   l !== 'en' && `lang-${l}`,
                 )}
               >
@@ -50,19 +50,19 @@ export function FixPlan({
       </div>
 
       {offlineNote && (
-        <div className="flex items-center gap-2 border-b border-amber-100 bg-amber-50 px-6 py-2.5 text-xs font-medium text-amber-800">
-          <span className="size-4">
+        <div className="flex items-start gap-2 border-b border-amber-100 bg-amber-50 px-5 py-2.5 text-xs font-medium text-amber-800 md:px-6">
+          <span className="size-4 shrink-0">
             <WifiOffIcon />
           </span>
           You are offline. Tamil and Hindi need the cloud (Gemini Nano has no Tamil yet), so the plan is shown in English. The checks above still ran on this laptop.
         </div>
       )}
 
-      <ol className={cx('divide-y divide-slate-100', loading && 'opacity-50 transition-opacity', lang !== 'en' && `lang-${lang}`)}>
+      <ol className={cx('divide-y divide-zinc-100', loading && 'animate-pulse opacity-50', lang !== 'en' && `lang-${lang}`)}>
         {steps.map((s, i) => {
           const blocker = sev.get(s.code) === 'block'
           return (
-            <li key={s.code} className="flex gap-4 px-6 py-5">
+            <li key={s.code} className="flex gap-3 px-5 py-5 md:gap-4 md:px-6">
               <div
                 className={cx(
                   'flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
@@ -73,19 +73,27 @@ export function FixPlan({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="text-[15px] font-bold text-slate-900">{s.title}</h4>
+                  <h4 className="text-[15px] font-bold text-zinc-900">{s.title}</h4>
                   <span className={cx('rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide', blocker ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700')}>
                     {blocker ? 'Blocks claim' : 'Check'}
                   </span>
                 </div>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-slate-600">{s.body}</p>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-zinc-600">{s.body}</p>
+                <div className="mt-3 flex flex-wrap gap-2 text-[12px]" lang="en">
+                  <span className="rounded-md bg-zinc-50 px-2 py-1 text-zinc-600 ring-1 ring-zinc-200">
+                    <b className="font-semibold text-zinc-800">Where:</b> {FIX_EN[s.code].where}
+                  </span>
+                  <span className="rounded-md bg-zinc-50 px-2 py-1 text-zinc-600 ring-1 ring-zinc-200">
+                    <b className="font-semibold text-zinc-800">Who:</b> {FIX_EN[s.code].who}
+                  </span>
+                </div>
               </div>
             </li>
           )
         })}
       </ol>
-      <div className="flex items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-3">
-        <span className="text-[11px] text-slate-500">Plan text written from public EPFO, UIDAI and Income Tax guidance. Always confirm on the official portal.</span>
+      <div className="flex flex-col gap-2 border-t border-zinc-100 bg-zinc-50/60 px-5 py-3 sm:flex-row sm:items-center sm:justify-between md:px-6">
+        <span className="text-[11px] text-zinc-500">Plan text written from public EPFO, UIDAI and Income Tax guidance. Always confirm on the official portal.</span>
         <SourceBadge source={langSource} />
       </div>
     </Card>

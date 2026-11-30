@@ -5,10 +5,10 @@ export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(' ')
 }
 
-const SOURCE_STYLE: Record<Source, { label: string; cls: string; icon: ReactNode }> = {
-  on_device: { label: 'On this laptop', cls: 'bg-indigo-50 text-indigo-700 ring-indigo-200', icon: <LockIcon /> },
-  in_cloud: { label: 'Cloud · no personal data', cls: 'bg-sky-50 text-sky-700 ring-sky-200', icon: <CloudIcon /> },
-  code: { label: 'Checked in code', cls: 'bg-slate-100 text-slate-700 ring-slate-200', icon: <GearIcon /> },
+export const SOURCE_STYLE: Record<Source, { label: string; cls: string; icon: ReactNode }> = {
+  on_device: { label: 'On this device', cls: 'bg-emerald-50 text-emerald-700 ring-emerald-200', icon: <LockIcon /> },
+  in_cloud: { label: 'Cloud · no personal data', cls: 'bg-blue-50 text-blue-700 ring-blue-200', icon: <CloudIcon /> },
+  code: { label: 'Checked in code', cls: 'bg-zinc-100 text-zinc-700 ring-zinc-200', icon: <GearIcon /> },
   manual: { label: 'Typed by you', cls: 'bg-amber-50 text-amber-800 ring-amber-200', icon: <PenIcon /> },
 }
 
@@ -28,8 +28,8 @@ export function StatusPill({ status, children }: { status: Severity | 'missing' 
     ok: ['bg-emerald-50 text-emerald-700 ring-emerald-200', <CheckIcon key="i" />, 'Match'],
     warn: ['bg-amber-50 text-amber-800 ring-amber-200', <WarnIcon key="i" />, 'Check'],
     block: ['bg-rose-50 text-rose-700 ring-rose-200', <CrossIcon key="i" />, 'Will be rejected'],
-    missing: ['bg-slate-50 text-slate-500 ring-slate-200', <DashIcon key="i" />, 'Not compared'],
-    na: ['bg-slate-50 text-slate-400 ring-slate-200', <DashIcon key="i" />, 'Not needed'],
+    missing: ['bg-zinc-50 text-zinc-500 ring-zinc-200', <DashIcon key="i" />, 'Not compared'],
+    na: ['bg-zinc-50 text-zinc-400 ring-zinc-200', <DashIcon key="i" />, 'Not needed'],
   } as const
   const [cls, icon, label] = map[status]
   return (
@@ -40,8 +40,21 @@ export function StatusPill({ status, children }: { status: Severity | 'missing' 
   )
 }
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx('rounded-2xl bg-white shadow-[0_1px_2px_rgba(15,23,42,.06),0_8px_24px_-12px_rgba(15,23,42,.18)] ring-1 ring-slate-900/5', className)}>{children}</div>
+export function Card({ className, children, id }: { className?: string; children: ReactNode; id?: string }) {
+  return (
+    <div id={id} className={cx('print-plain rounded-2xl bg-white shadow-[0_1px_2px_rgba(24,24,27,.05),0_10px_30px_-14px_rgba(24,24,27,.18)] ring-1 ring-zinc-900/[.07]', className)}>
+      {children}
+    </div>
+  )
+}
+
+export function Chip({ icon, tone, children }: { icon?: ReactNode; tone?: string; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-2 rounded-lg bg-white px-2.5 py-1.5 text-[13px] font-semibold text-zinc-800 ring-1 ring-zinc-200 shadow-[0_1px_0_rgba(24,24,27,.04)]">
+      {icon && <span className={cx('flex size-5 items-center justify-center rounded-md p-[3px] text-white', tone)}>{icon}</span>}
+      {children}
+    </span>
+  )
 }
 
 export function Button({
@@ -54,15 +67,17 @@ export function Button({
 }: {
   children: ReactNode
   onClick?: () => void
-  variant?: 'primary' | 'ghost' | 'soft'
+  variant?: 'primary' | 'dark' | 'outline' | 'ghost' | 'soft'
   disabled?: boolean
   className?: string
   type?: 'button' | 'submit'
 }) {
   const v = {
-    primary: 'bg-indigo-700 text-white hover:bg-indigo-800 shadow-sm shadow-indigo-900/20',
-    soft: 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100',
-    ghost: 'text-slate-600 hover:bg-slate-100',
+    primary: 'bg-brand text-white hover:bg-brand-dark shadow-sm shadow-emerald-900/20',
+    dark: 'bg-zinc-900 text-white hover:bg-zinc-800 shadow-sm',
+    outline: 'bg-white text-zinc-800 ring-1 ring-inset ring-zinc-300 hover:bg-zinc-50',
+    soft: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
+    ghost: 'text-zinc-600 hover:bg-zinc-100',
   }[variant]
   return (
     <button
@@ -70,7 +85,7 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50',
         v,
         className,
       )}
@@ -165,19 +180,121 @@ export function WifiOffIcon() {
   )
 }
 
+export function LogoMark({ className = 'size-9' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="pfr-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#059669" />
+          <stop offset=".5" stopColor="#0d9488" />
+          <stop offset="1" stopColor="#2563eb" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#pfr-g)" />
+      <path d="M32 12 47 18v11c0 10-6.5 18.5-15 22-8.5-3.5-15-12-15-22V18z" fill="#fff" fillOpacity=".18" />
+      <path d="m24.5 32 5.5 5.5 10-11" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="48" cy="48" r="6.5" fill="#f59e0b" stroke="#fff" strokeWidth="2.5" />
+    </svg>
+  )
+}
+
 export function Logo() {
   return (
     <div className="flex items-center gap-2.5">
-      <svg viewBox="0 0 64 64" className="size-9">
-        <rect width="64" height="64" rx="16" fill="#312e81" />
-        <path d="M32 12 47 18v11c0 10-6.5 18.5-15 22-8.5-3.5-15-12-15-22V18z" fill="#4f46e5" />
-        <path d="m25 32 5 5 10-11" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="47" cy="47" r="6" fill="#f59e0b" />
-      </svg>
-      <div className="text-left leading-tight">
-        <div className="text-[17px] font-extrabold tracking-tight text-slate-900">PF Ready</div>
-        <div className="text-[11px] font-medium text-slate-500">Check before you claim</div>
+      <LogoMark />
+      <div className="text-left leading-none">
+        <div className="display text-[19px] tracking-tight text-zinc-900">
+          PF <span className="grad-text">Ready</span>
+        </div>
+        <div className="mt-1 hidden text-[11px] font-medium text-zinc-500 sm:block">Check before you claim</div>
       </div>
     </div>
+  )
+}
+
+export function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  )
+}
+export function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <rect x="6" y="2" width="12" height="20" rx="2.5" />
+      <path d="M11 18h2" />
+    </svg>
+  )
+}
+export function LaptopIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <rect x="4" y="4" width="16" height="11" rx="1.5" />
+      <path d="M2 19h20" />
+    </svg>
+  )
+}
+export function IdIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="9" cy="11" r="2" />
+      <path d="M6.5 16c.6-1.4 1.5-2 2.5-2s1.9.6 2.5 2M14 10h4M14 13h3" />
+    </svg>
+  )
+}
+export function BankIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" />
+    </svg>
+  )
+}
+export function CardIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <rect x="2.5" y="5" width="19" height="14" rx="2" />
+      <path d="M2.5 10h19M6 15h4" />
+    </svg>
+  )
+}
+export function UserIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+    </svg>
+  )
+}
+export function SparkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" />
+    </svg>
+  )
+}
+export function LangIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <path d="M4 5h9M8.5 3v2M6 5c.5 3 2.5 5.5 5.5 7M11 5c-.5 3.5-3 6.5-6.5 8" />
+      <path d="m12 21 4.5-10 4.5 10M13.5 17.5h6" />
+    </svg>
+  )
+}
+export function PrintIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <rect x="6" y="14" width="12" height="7" rx="1" />
+    </svg>
+  )
+}
+export function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...S} className="size-full">
+      <path d="M12 3v13M7 8l5-5 5 5" />
+      <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+    </svg>
   )
 }

@@ -2,19 +2,42 @@
 
 @theme {
   --font-sans: 'Inter', 'Noto Sans Tamil', 'Noto Sans Devanagari', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --color-ink: #0f172a;
+  --font-display: 'Plus Jakarta Sans', 'Inter', 'Noto Sans Tamil', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #18181b;
+  --color-brand: #059669;
+  --color-brand-dark: #047857;
+  --color-brand-soft: #ecfdf5;
   --color-saffron: #f59e0b;
   --color-saffron-soft: #fff7e6;
 }
 
 html {
   -webkit-font-smoothing: antialiased;
-  background: #f6f7fb;
+  -webkit-text-size-adjust: 100%;
+  background: #ffffff;
   color: var(--color-ink);
+  overflow-x: hidden;
 }
 
 body {
   min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Display headings: tight, heavy, like a product launch page */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+/* Green → teal → blue accent for the key words in a heading */
+.grad-text {
+  background: linear-gradient(90deg, #059669 0%, #0d9488 45%, #2563eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 :lang(ta),
@@ -42,14 +65,14 @@ body {
   position: absolute;
   inset: 0 0 auto 0;
   height: 28%;
-  background: linear-gradient(180deg, transparent, rgba(79, 70, 229, 0.35), transparent);
+  background: linear-gradient(180deg, transparent, rgba(5, 150, 105, 0.35), transparent);
   animation: sweep 1.4s ease-in-out infinite;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -57,17 +80,66 @@ body {
   }
 }
 .rise {
-  animation: rise 0.45s ease-out both;
+  animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.rise-2 {
+  animation: rise 0.5s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.rise-3 {
+  animation: rise 0.5s 0.16s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.pulse-dot {
+  animation: pulse-dot 1.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scan-sweep::after,
-  .rise {
+  .rise,
+  .rise-2,
+  .rise-3,
+  .pulse-dot {
     animation: none;
   }
 }
 
 .dot-grid {
-  background-image: radial-gradient(rgba(79, 70, 229, 0.12) 1px, transparent 1px);
-  background-size: 18px 18px;
+  background-image: radial-gradient(rgba(24, 24, 27, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Soft product-shot frame */
+.shot-frame {
+  box-shadow:
+    0 1px 2px rgba(24, 24, 27, 0.06),
+    0 24px 60px -20px rgba(24, 24, 27, 0.28);
+}
+
+/* Room for the sticky mobile action bar + iPhone home indicator */
+.safe-bottom {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  .print-plain {
+    box-shadow: none !important;
+  }
+  html,
+  body {
+    background: #fff;
+  }
 }
