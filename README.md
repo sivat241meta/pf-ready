@@ -87,9 +87,9 @@ npm test                     # 25+ unit tests: rules, PII guard, AI parsing
 Everything in this repository was written during the #BuildHybridAI submission period (Nov 2026). No pre-existing project code is reused. The app uses standard open-source libraries (React, Vite, Tailwind, Vitest) and AI coding assistance.
 
 ## Accuracy
-On-device extraction on the specimen set: **100% of fields on clean photos, 92.6% on deliberately bad photos**, about 2 s per document. See [docs/results.md](docs/results.md).
+On-device extraction on the specimen set, 3 runs of 24 images: **97.5% of fields on clean photos, 99.4% on deliberately bad photos**, about 2.3 s per document. Every miss was a dropped repeated character that the app's format checks flag. See [docs/results.md](docs/results.md).
 
 ## Limits, honestly
 - Gemini Nano runs only in **desktop** Chrome, and on the web it reads English, Japanese, Spanish, German and French. Indian documents usually have English text alongside the local language; Tamil-only fields are typed by hand.
 - The rules come from public guidance ([docs/sources.md](docs/sources.md)). PF Ready is an independent tool, not affiliated with EPFO, UIDAI or the Income Tax Department. Always confirm on the official portal.
-- All people, numbers and documents in this repository are fictional **SPECIMEN** data.
+- All people, numbers and documents in this repository are fictional **SPECIMEN** data. The portraits are drawn in code (`tools/make_specimens.py`).
