@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PERSONAS, personUrl, type Persona } from "../lib/samples";
+import { PERSONAS, img, personUrl, type Persona } from "../lib/samples";
 import { HeroDemo } from "./HeroDemo";
 import { HybridFlow } from "./HybridFlow";
 import { CountUp, Reveal, Swoosh, WordReveal, useScrollFill } from "./motion";
@@ -163,7 +163,7 @@ function HeroVisual() {
     <div className="relative mx-auto w-full min-w-0 max-w-[580px] pt-10 lg:mx-0 lg:pt-6">
       <HeroDemo />
       <div className="pop absolute -top-1 right-2 z-20 flex max-w-[300px] items-center gap-2.5 rounded-2xl bg-white py-2 pl-2 pr-3.5 shadow-[0_14px_34px_-12px_rgba(24,24,27,.4)] ring-1 ring-zinc-200 [animation-delay:700ms] sm:-right-6 lg:-top-6">
-        <img src="/people/B.jpg" alt="Arun, a fictional sample worker" className="size-11 shrink-0 rounded-full object-cover object-top ring-2 ring-white" />
+        <img src={img("/people/B.jpg")} alt="Arun, a fictional sample worker" className="size-11 shrink-0 rounded-full object-cover object-top ring-2 ring-white" />
         <div className="text-[12px] leading-snug text-zinc-700">
           <span className="font-bold text-zinc-900">Arun, 35:</span> “My claim came back for a swapped birth date.”
         </div>
@@ -279,7 +279,7 @@ function Story({ onBegin }: { onBegin: () => void }) {
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-14">
         <Reveal>
           <div className="relative">
-            <img src="/photos/hero-wide.jpg" alt="Arun, a fictional factory supervisor, at his desk at home with his laptop, passbook and ID card" className="aspect-[16/10] w-full rounded-[28px] object-cover shadow-[0_30px_70px_-30px_rgba(24,24,27,.45)]" />
+            <img src={img("/photos/hero-wide.jpg")} alt="Arun, a fictional factory supervisor, at his desk at home with his laptop, passbook and ID card" className="aspect-[16/10] w-full rounded-[28px] object-cover shadow-[0_30px_70px_-30px_rgba(24,24,27,.45)]" />
             <div className="absolute -bottom-5 left-5 flex items-center gap-2 rounded-xl bg-white px-3 py-2 shadow-lg ring-1 ring-zinc-200">
               <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500 p-1.5 text-white">
                 <CheckIcon />
@@ -388,7 +388,7 @@ function ProcessVisual() {
     <div className="relative mx-auto aspect-[5/4] w-full max-w-[560px]">
       <div className="absolute inset-[8%] rounded-[36px] bg-gradient-to-br from-emerald-50 via-white to-blue-50 ring-1 ring-zinc-200/70" />
       <div className="absolute left-1/2 top-1/2 w-[64%] -translate-x-1/2 -translate-y-1/2 -rotate-3">
-        <img src="/specimens/B-aadhaar.jpg" alt="Specimen ID card used in the demo" className="w-full rounded-2xl shadow-[0_30px_60px_-24px_rgba(24,24,27,.5)]" />
+        <img src={img("/specimens/B-aadhaar.jpg")} alt="Specimen ID card used in the demo" className="w-full rounded-2xl shadow-[0_30px_60px_-24px_rgba(24,24,27,.5)]" />
       </div>
       <div className="float-y absolute left-0 top-[10%] flex items-center gap-2.5 rounded-xl bg-white px-3 py-2.5 shadow-lg ring-1 ring-zinc-200">
         <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500 p-1.5 text-white">
@@ -752,7 +752,7 @@ function Devices() {
         <Reveal>
           <DeviceCard
             icon={<LaptopIcon />}
-            photo="/photos/helpdesk.jpg"
+            photo={img("/photos/helpdesk.jpg")}
             alt="A help-centre operator using a laptop to help an older worker with his documents (fictional, AI-generated)"
             title="Laptop · Chrome"
             points={[
@@ -770,7 +770,7 @@ function Devices() {
                 <span className="size-4 text-zinc-900"><AppleIcon /></span>
               </span>
             }
-            photo="/photos/phone.jpg"
+            photo={img("/photos/phone.jpg")}
             alt="A worker's hands holding a phone above a passbook and an ID card (fictional, AI-generated)"
             title="Android & iPhone"
             points={[

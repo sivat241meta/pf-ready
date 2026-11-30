@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { personUrl } from '../lib/samples'
+import { img as imgUrl, personUrl } from '../lib/samples'
+const img = imgUrl
 import { CheckIcon, CloudIcon, CrossIcon, GearIcon, LangIcon, LockIcon, SparkIcon, WifiOffIcon, cx } from './ui'
 
 /**
@@ -192,7 +193,7 @@ function SceneRead({ t }: { t: number }) {
         )}
       >
         {dropped ? (
-          <img src="/specimens/B-aadhaar.jpg" alt="Specimen ID card" className={cx('pop h-full object-contain transition-opacity', reading ? 'opacity-75' : 'opacity-100')} />
+          <img src={img("/specimens/B-aadhaar.jpg")} alt="Specimen ID card" className={cx('pop h-full object-contain transition-opacity', reading ? 'opacity-75' : 'opacity-100')} />
         ) : (
           <span className="text-[12px] font-semibold text-emerald-700">Drop a photo · read on this device</span>
         )}
@@ -210,7 +211,7 @@ function SceneRead({ t }: { t: number }) {
           className="pointer-events-none absolute z-10"
           style={{ left: `${88 - ease * 46}%`, top: `${92 - ease * 62}%`, transform: `rotate(${-8 + ease * 8}deg)` }}
         >
-          <img src="/specimens/B-aadhaar.jpg" alt="" className="w-24 rounded-md shadow-xl ring-1 ring-zinc-900/10" />
+          <img src={img("/specimens/B-aadhaar.jpg")} alt="" className="w-24 rounded-md shadow-xl ring-1 ring-zinc-900/10" />
           <svg viewBox="0 0 24 24" className="absolute -bottom-3 -right-2 size-6 drop-shadow">
             <path d="M5 3l14 7-6 2-2 6z" fill="#18181b" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
           </svg>
@@ -243,7 +244,7 @@ function SceneFour({ t }: { t: number }) {
           const done = at(t, 450 + i * 550)
           return (
             <div key={img} className={cx('relative overflow-hidden rounded-lg border bg-zinc-50 transition-colors duration-300', done ? 'border-emerald-300' : 'border-zinc-200')}>
-              <img src={`/specimens/${img}.jpg`} alt="" className={cx('h-full w-full object-cover object-top transition-opacity', done ? 'opacity-100' : 'opacity-50')} />
+              <img src={imgUrl(`/specimens/${img}.jpg`)} alt="" className={cx('h-full w-full object-cover object-top transition-opacity', done ? 'opacity-100' : 'opacity-50')} />
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-white via-white/95 to-white/0 px-2 pb-1.5 pt-4">
                 <span className="text-[11px] font-bold text-zinc-800">{label}</span>
                 <Badge show={done}>

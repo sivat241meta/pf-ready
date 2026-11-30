@@ -65,6 +65,15 @@
             "value": "no-cache"
           }
         ]
+      },
+      {
+        "source": "/@(specimens|photos|people)/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ]
   },

@@ -75,9 +75,13 @@ export const PERSONAS: Persona[] = [
   },
 ]
 
-export const specimenUrl = (p: Persona['id'], k: DocKind) => `/specimens/${p}-${k}.jpg`
+/** Bump when sample images change, so browsers never show a cached old copy. */
+export const IMG_V = '4'
+export const img = (path: string) => `${path}?v=${IMG_V}`
+
+export const specimenUrl = (p: Persona['id'], k: DocKind) => img(`/specimens/${p}-${k}.jpg`)
 
 /** Portrait of the fictional sample worker (illustration or generated photo). */
 const PHOTO = new Set<Persona['id']>(['A', 'B', 'C'])
 /** Generated photo for the first three workers; drawn portrait for the rest. */
-export const personUrl = (p: Persona['id']) => (PHOTO.has(p) ? `/people/${p}.jpg` : `/people/${p}.svg`)
+export const personUrl = (p: Persona['id']) => img(PHOTO.has(p) ? `/people/${p}.jpg` : `/people/${p}.svg`)
