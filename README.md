@@ -12,6 +12,14 @@ EPFO tells you only *after* the claim fails, and fixing it then takes weeks.
 
 PF Ready finds those mismatches in about 30 seconds, **before** you file. It does this without your documents ever leaving your laptop.
 
+## At a glance, for the judges
+| Criterion | Evidence in PF Ready |
+|---|---|
+| **Technological implementation** | **Firebase AI Logic hybrid inference in all three modes, each for a reason**: `ONLY_ON_DEVICE` (Gemini Nano reads Aadhaar/PAN/passbook/UAN photos with a JSON schema; can never fall back to the cloud), `PREFER_ON_DEVICE` (summary), `ONLY_IN_CLOUD` (fix plan in 7 Indian languages and a request letter, from issue codes only). `inferenceSource` is logged and shown. App Check (reCAPTCHA Enterprise), Remote Config, anonymous Auth, Firestore rules that reject personal data, Hosting. Offline PWA. 72 tests (`npm test`). Measured accuracy: 98.9% of fields on device. |
+| **Design** | A complete product: photo or camera → fields read on device with live "Matches / Differs" checks and one-tap misread fixes → plain-language result → ordered fix plan → request letter → privacy receipt. Screens in **English, Tamil and Hindi**; the plan in 8 languages with a **Listen** button; phones (text scanner on device), offline, and a help-desk mode. |
+| **Potential impact** | **About 1.74 crore PF claims were rejected in 2024-25** (about 1 in 5; Business Today, citing EPFO's annual report). The reasons it lists (name spelled differently across Aadhaar, PAN and EPFO, date of birth mismatch, unverified bank, exit date not marked) are exactly what PF Ready checks. Tested on the builder's own real documents: 4 photos never left the laptop (0 personal values in 4 requests). |
+| **Quality of the idea** | The most private step is forced on device and the cloud gets only issue codes, **proven by a live network check** on every result. "AI reads, code decides" (the model never decides a claim). "Cloud writes, device fills" (Gemini writes the letter with blanks; the device fills them). |
+
 ## How it works: one SDK, two places to think
 
 | Step | Where it runs | Why there |

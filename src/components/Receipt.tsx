@@ -1,4 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { useT } from '../lib/i18n'
 import { counts, getSteps, subscribe } from '../lib/receipt'
 import { CloudIcon, CrossIcon, GearIcon, LockIcon, PenIcon, cx } from './ui'
 
@@ -18,18 +19,26 @@ export function useReceipt() {
 
 export function ReceiptButton({ onClick }: { onClick: () => void }) {
   const steps = useReceipt()
+  const { t } = useT()
   const c = counts(steps)
+  const n = c.personalFieldsToCloud
   return (
     <button
       onClick={onClick}
-      aria-label={`Privacy receipt: ${c.personalFieldsToCloud} personal fields sent to cloud`}
-      className="group inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-2.5 py-2 text-xs font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-200 transition hover:bg-emerald-100 sm:px-3"
+      aria-label={`Privacy receipt: ${n} personal fields sent to cloud`}
+      title="Open the privacy receipt"
+      className="group flex items-center gap-2.5 whitespace-nowrap py-1.5 pl-2 pr-3 text-left transition-colors hover:bg-zinc-50 sm:pr-3.5"
     >
-      <span className="size-3.5">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-zinc-50 p-[7px] text-zinc-500 ring-1 ring-inset ring-zinc-200 transition-colors group-hover:bg-emerald-50 group-hover:text-emerald-700 group-hover:ring-emerald-100">
         <LockIcon />
       </span>
-      <span className="hidden sm:inline">Sent to cloud:</span>
-      <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-emerald-700 ring-1 ring-emerald-200">{c.personalFieldsToCloud}</span>
+      <span className="leading-none">
+        <span className="hidden text-[10px] font-semibold uppercase tracking-[0.09em] text-zinc-400 sm:block">{t('a.label')}</span>
+        <span className="block text-[13px] font-semibold text-zinc-800 sm:mt-1">
+          <b className={cx('font-mono tabular-nums', n === 0 ? 'text-emerald-700' : 'text-rose-700')}>{n}</b>
+          <span className="hidden sm:inline"> {t('a.value')}</span>
+        </span>
+      </span>
     </button>
   )
 }

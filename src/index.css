@@ -63,13 +63,14 @@ html {
   -webkit-text-size-adjust: 100%;
   background: #ffffff;
   color: var(--color-ink);
-  overflow-x: hidden;
+  /* clip, not hidden: hidden turns html/body into scroll containers and breaks the sticky header */
+  overflow-x: clip;
 }
 
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Display headings: tight, heavy, like a product launch page */
@@ -587,4 +588,29 @@ body {
 .navy-chip {
   background: linear-gradient(135deg, #0f2f7a, #0b1d4f);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Tamil / Hindi screens: headings keep the display face for Latin and use Noto for Indian scripts */
+.lang-ta .display {
+  font-family: var(--font-display, 'Plus Jakarta Sans'), 'Noto Sans Tamil', var(--font-sans);
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.lang-hi .display {
+  font-family: var(--font-display, 'Plus Jakarta Sans'), 'Noto Sans Devanagari', var(--font-sans);
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+/* Phones: lift the smallest labels so nothing reads below ~11.5px (the hero mock-ups are scaled scenes and keep their sizes) */
+@media (max-width: 639px) {
+  .text-\[9px\]:not(.hf *):not(.mock-ui *) {
+    font-size: 10.5px;
+  }
+  .text-\[10px\]:not(.hf *):not(.mock-ui *) {
+    font-size: 11.5px;
+  }
+  .text-\[11px\]:not(.hf *):not(.mock-ui *) {
+    font-size: 12px;
+  }
 }

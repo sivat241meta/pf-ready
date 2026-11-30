@@ -101,13 +101,13 @@ export function pickAadhaar(lines: unknown, direct?: unknown): string | undefine
 
 export const EXTRACT_PROMPT: Record<DocKind, string> = {
   aadhaar:
-    'This image is an Indian identity card (it may show the front and back, and other languages). Return JSON. name: the holder name in English letters. dob: date of birth as printed (DD/MM/YYYY). gender: M, F or T. groups: every number printed on the card as exactly three groups of four digits, like 1234 5678 9012, copied exactly; do not include numbers made of four groups. Use an empty string for anything you cannot read. Never guess.',
+    'This image is an Indian identity card (it may show the front and back, and other languages). Return JSON. name: the holder name in English letters. dob: date of birth as printed (DD/MM/YYYY). gender: M, F or T. groups: every number printed on the card as exactly three groups of four digits separated by spaces, copied exactly; do not include numbers made of four groups. Use an empty string for anything you cannot read. Never guess.',
   pan:
     'This image is a tax ID card. Read only what is printed in English. Return JSON. name: the holder name. fatherName: the father name. dob: date of birth as printed (DD/MM/YYYY). idNumber: the 10-character ID made of 5 letters, 4 digits, 1 letter. Leave every other field as an empty string. Never guess.',
   bank:
     'This image is a bank passbook page or cheque. Return JSON. accountHolder: the account holder name. ifsc: the 11-character IFSC code (4 letters, a zero, then 6 letters or digits). accountLast4: only the last 4 digits of the account number, not of the customer ID or CIF number. Use an empty string for anything you cannot read. Never guess.',
   uan:
-    'This image is a screenshot of a provident fund member profile or KYC page. Return JSON. name, dob (DD/MM/YYYY), gender (M, F or T), uan (the 12-digit UAN), aadhaarLast4 (last 4 digits of the linked Aadhaar, which may be masked like XXXXXXXX1234), bankLast4 (last 4 digits of the bank account), bankIfsc (IFSC code). Use an empty string for anything you cannot read. Never guess.',
+    'This image is a screenshot of a provident fund member profile or KYC page. Return JSON. name, dob (DD/MM/YYYY), gender (M, F or T), uan (the 12-digit UAN), aadhaarLast4 (the last 4 digits of the linked Aadhaar number as printed; the other digits are usually hidden with X), bankLast4 (the last 4 digits of the bank account number as printed), bankIfsc (the IFSC code as printed). Use an empty string for anything you cannot read. Never guess.',
 }
 
 export interface Models {
@@ -189,6 +189,9 @@ function normGender(g: string | undefined): Gender | undefined {
 }
 
 /** Turn the model's JSON into clean fields. Unknown keys are dropped; empty strings become undefined. */
+/** Digits a model produces when it fills a blank instead of reading (sequences, all zeros, repeated digits). */
+export const PLACEHOLDER_LAST4 = new Set(['1234', '0000'])
+
 export function parseFields(raw: string, kind: DocKind): DocFields {
   let o: Record<string, unknown> = {}
   try {
@@ -212,7 +215,12 @@ export function parseFields(raw: string, kind: DocKind): DocFields {
     if (v === undefined) continue
     if (k === 'dob') f.dob = toIsoDate(v)
     else if (k === 'gender') f.gender = normGender(v)
-    else if (k === 'accountLast4' || k === 'aadhaarLast4' || k === 'bankLast4') f[k] = v.replace(/\D/g, '').slice(-4) || undefined
+    else if (k === 'accountLast4' || k === 'aadhaarLast4' || k === 'bankLast4') {
+      const d = v.replace(/\D/g, '').slice(-4)
+      // A real-document test showed the model copying example digits instead of reading the card:
+      // treat placeholder-looking values as unread, so the worker types them and a check never relies on them.
+      f[k] = d.length === 4 && !PLACEHOLDER_LAST4.has(d) ? d : undefined
+    }
     else if (k === 'ifsc' || k === 'bankIfsc' || (k === 'idNumber' && kind === 'pan')) f[k] = v.toUpperCase().replace(/\s/g, '')
     else f[k] = v
   }
@@ -351,15 +359,52 @@ export async function translateSteps(
   }
 }
 
-/** Load the on-device model before the first document (first load can take ~20 s). */
+/**
+ * Load the on-device model before the first document (first load can take ~15–20 s).
+ * Step 1 downloads it if needed; step 2 loads it into memory with one tiny on-device prompt.
+ * Runs once per page load. Nothing is sent to the cloud.
+ */
 let warm: Promise<void> | null = null
 export function warmUpDevice(models: Models | null, onProgress?: (p: number) => void): Promise<void> {
   if (!models) return Promise.resolve()
-  warm ??= models.extract.aadhaar.initializeDeviceModel(onProgress).catch((e) => {
-    warm = null
-    console.warn('[pf-ready] device warm-up failed', e)
+  warm ??= models.extract.aadhaar
+    .initializeDeviceModel(onProgress)
+    .then(async () => {
+      await loadIntoMemory()
+    })
+    .catch((e) => {
+      warm = null
+      console.warn('[pf-ready] device warm-up failed', e)
+    })
+  return warm ?? Promise.resolve()
+}
+
+const DEVICE_IO = {
+  expectedInputs: [{ type: 'image' }, { type: 'text', languages: ['en'] }],
+  expectedOutputs: [{ type: 'text', languages: ['en'] }],
+}
+
+type LMSession = { prompt: (p: string) => Promise<string>; destroy?: () => void }
+type LMApi = { availability: (o?: object) => Promise<string>; create: (o?: object) => Promise<LMSession> }
+
+/** One tiny prompt through Chrome's Prompt API so the first real document does not wait for the model to load. */
+export function loadIntoMemory(lm: LMApi | undefined = (globalThis as unknown as { LanguageModel?: LMApi }).LanguageModel): Promise<boolean> {
+  if (!lm) return Promise.resolve(false)
+  // Queued like every on-device prompt: concurrent prompts destroy the session.
+  const run = deviceQueue.then(async () => {
+    if ((await lm.availability(DEVICE_IO)) !== 'available') return false
+    const t0 = performance.now()
+    const session = await lm.create(DEVICE_IO)
+    try {
+      await session.prompt('Reply with the single word OK.')
+    } finally {
+      session.destroy?.()
+    }
+    console.info(`[pf-ready] Gemini Nano loaded on this device in ${Math.round(performance.now() - t0)} ms`)
+    return true
   })
-  return warm
+  deviceQueue = run.catch(() => undefined)
+  return run.catch(() => false)
 }
 
 // ---------- Device model status (Chrome Prompt API)

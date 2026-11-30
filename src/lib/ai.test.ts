@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildSummaryPrompt, buildTranslatePrompt, extractSchema, parseFields, pickAadhaar } from './ai'
+import { EXTRACT_PROMPT, buildSummaryPrompt, buildTranslatePrompt, extractSchema, parseFields, pickAadhaar } from './ai'
 import { FIX_EN, LANG_NAME } from './fixplan'
 import { assertNoPII } from './pii'
 import type { IssueCode } from './types'
@@ -93,5 +93,20 @@ describe('cloud prompts carry no personal data', () => {
     const p = buildSummaryPrompt(['DOB_DAY_MONTH_SWAP'], false)
     expect(p).toContain(FIX_EN.DOB_DAY_MONTH_SWAP.title)
     expect(p).toContain('exactly 2 short sentences')
+  })
+})
+
+describe('real-document lesson: never trust copied example digits', () => {
+  it('drops placeholder-looking last-4 values so the worker types them', () => {
+    const f = parseFields(JSON.stringify({ name: 'A B', aadhaarLast4: 'XXXXXXXX1234', bankLast4: '0000', bankIfsc: 'sbin0001234' }), 'uan')
+    expect(f.aadhaarLast4).toBeUndefined()
+    expect(f.bankLast4).toBeUndefined()
+    expect(f.bankIfsc).toBe('SBIN0001234')
+  })
+  it('keeps real-looking last-4 values', () => {
+    expect(parseFields(JSON.stringify({ aadhaarLast4: 'XXXX XXXX 5040' }), 'uan').aadhaarLast4).toBe('5040')
+  })
+  it('prompts carry no example digits the model could copy', () => {
+    for (const p of Object.values(EXTRACT_PROMPT)) expect(p).not.toMatch(/\d{4}/)
   })
 })

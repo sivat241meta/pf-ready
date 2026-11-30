@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useT } from '../lib/i18n'
 import { CameraIcon, CrossIcon, LockIcon, SwitchCameraIcon } from './ui'
 
 /**
@@ -12,6 +13,7 @@ export function CameraModal({ open, title, onClose, onCapture }: { open: boolean
   const [facing, setFacing] = useState<'environment' | 'user'>('environment')
   const [error, setError] = useState('')
   const [ready, setReady] = useState(false)
+  const { t } = useT()
 
   useEffect(() => {
     if (!open) return
@@ -31,13 +33,7 @@ export function CameraModal({ open, title, onClose, onCapture }: { open: boolean
         }
       } catch (e) {
         const name = (e as { name?: string }).name
-        setError(
-          name === 'NotAllowedError'
-            ? 'Camera access is blocked. Allow the camera for this site in the address bar, or upload a photo instead.'
-            : name === 'NotFoundError' || name === 'OverconstrainedError'
-              ? 'No camera found on this device. Upload a photo instead.'
-              : 'The camera could not start. Upload a photo instead.',
-        )
+        setError(name === 'NotAllowedError' ? 'blocked' : name === 'NotFoundError' || name === 'OverconstrainedError' ? 'none' : 'fail')
       }
     })()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -71,15 +67,15 @@ export function CameraModal({ open, title, onClose, onCapture }: { open: boolean
 
   // Portal to <body>: the card's animation (transform) would otherwise trap this fixed layer inside the card.
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex flex-col bg-zinc-950 text-white" role="dialog" aria-modal="true" aria-label={`Take a photo of your ${title}`}>
+    <div className="fixed inset-0 z-[60] flex flex-col bg-zinc-950 text-white" role="dialog" aria-modal="true" aria-label={t('cam.title', { title })}>
       <div className="flex items-center justify-between px-4 pb-3 pt-[max(14px,env(safe-area-inset-top))]">
         <div>
-          <div className="text-sm font-bold">Photo of your {title}</div>
+          <div className="text-sm font-bold">{t('cam.title', { title })}</div>
           <div className="flex items-center gap-1 text-[11px] text-emerald-300">
             <span className="size-3">
               <LockIcon />
             </span>
-            Stays on this device · read by Gemini Nano
+            {t('cam.stays')}
           </div>
         </div>
         <button onClick={onClose} aria-label="Close camera" className="flex size-9 items-center justify-center rounded-lg bg-white/10 p-2 hover:bg-white/20">
@@ -95,17 +91,17 @@ export function CameraModal({ open, title, onClose, onCapture }: { open: boolean
             {['left-0 top-0 border-l-4 border-t-4 rounded-tl-2xl', 'right-0 top-0 border-r-4 border-t-4 rounded-tr-2xl', 'left-0 bottom-0 border-l-4 border-b-4 rounded-bl-2xl', 'right-0 bottom-0 border-r-4 border-b-4 rounded-br-2xl'].map((c) => (
               <span key={c} className={`absolute size-8 border-emerald-400 ${c}`} />
             ))}
-            <span className="absolute -bottom-9 left-0 right-0 text-center text-[13px] font-semibold text-white/90">Fit the document inside the frame, in good light</span>
+            <span className="absolute -bottom-9 left-0 right-0 text-center text-[13px] font-semibold text-white/90">{t('cam.fit')}</span>
           </div>
         </div>
-        {!ready && !error && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/70">Starting the camera…</div>}
+        {!ready && !error && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/70">{t('cam.starting')}</div>}
         {error && (
           <div className="absolute inset-0 flex items-center justify-center p-6">
             <div className="max-w-sm rounded-xl bg-white p-5 text-center text-zinc-800">
               <div className="mx-auto flex size-10 items-center justify-center rounded-lg bg-amber-100 p-2 text-amber-700">
                 <CameraIcon />
               </div>
-              <p className="mt-3 text-sm">{error}</p>
+              <p className="mt-3 text-sm">{t(error === 'blocked' ? 'cam.blocked' : error === 'none' ? 'cam.none' : 'cam.fail')}</p>
               <button onClick={onClose} className="mt-4 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white">
                 OK
               </button>
@@ -116,7 +112,7 @@ export function CameraModal({ open, title, onClose, onCapture }: { open: boolean
 
       <div className="flex items-center justify-around px-6 pb-[max(20px,env(safe-area-inset-bottom))] pt-4">
         <button onClick={onClose} className="w-20 rounded-lg px-3 py-2 text-sm font-semibold text-white/80 hover:bg-white/10">
-          Cancel
+          {t('cam.cancel')}
         </button>
         <button onClick={capture} disabled={!ready} aria-label="Take photo" className="flex size-[72px] items-center justify-center rounded-full bg-white ring-4 ring-white/30 transition active:scale-95 disabled:opacity-40">
           <span className="size-[60px] rounded-full ring-2 ring-zinc-900" />

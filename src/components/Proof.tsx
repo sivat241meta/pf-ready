@@ -1,7 +1,10 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { getNet, kb, needlesFrom, scanNet, subscribeNet, type NetReport } from '../lib/netwatch'
 import type { DocEntry, DocKind } from '../lib/types'
+import { plural, useT, type Key } from '../lib/i18n'
 import { CheckIcon, LockIcon, cx } from './ui'
+
+const NET_LABEL: Record<string, Key> = { 'Your name': 'net.name', 'Aadhaar number': 'net.aadhaar', 'Date of birth': 'net.dob' }
 
 export interface PhotoStats {
   count: number
@@ -19,6 +22,7 @@ export function ProofCard({ docs, photos, onOpen }: { docs: Partial<Record<DocKi
   const r = useNetReport(docs)
   const clean = r.totalFound === 0
   const noPhoto = photos.count === 0 || r.largest < photos.bytes / Math.max(1, photos.count) / 2
+  const { t } = useT()
   return (
     <div className={cx('rise relative overflow-hidden rounded-2xl p-6 text-white md:p-8', clean ? 'navy-panel' : 'bg-gradient-to-br from-rose-800 to-rose-950')}>
       <div className="relative grid gap-6 md:grid-cols-[auto_1fr] md:items-center">
@@ -26,11 +30,9 @@ export function ProofCard({ docs, photos, onOpen }: { docs: Partial<Record<DocKi
           <div className="display text-[72px] leading-none text-emerald-400 md:text-[88px]">{r.totalFound}</div>
           <div className="max-w-[220px] text-[14px] leading-snug text-blue-100/80">
             {clean ? (
-              <>
-                of your personal values found in <b className="text-white">{r.requests}</b> request{r.requests === 1 ? '' : 's'} this page sent ({kb(r.bytesOut)})
-              </>
+              <>{t(plural(r.requests, 'proof.found'), { n: r.requests, kb: kb(r.bytesOut) })}</>
             ) : (
-              <>personal values found in requests. See the receipt for where.</>
+              <>{t('proof.bad')}</>
             )}
           </div>
         </div>
@@ -39,14 +41,14 @@ export function ProofCard({ docs, photos, onOpen }: { docs: Partial<Record<DocKi
             <span className="size-4">
               <LockIcon />
             </span>
-            Network check, measured on this device
+            {t('proof.title')}
           </div>
           <p className="display mt-2 text-[22px] leading-snug text-white md:text-[26px]">
             {clean
               ? photos.count > 0 && noPhoto
-                ? `Your ${photos.count} photo${photos.count === 1 ? '' : 's'} (${kb(photos.bytes)}) never left this device.`
-                : 'Your documents never left this device.'
-              : 'Something left this device that should not have.'}
+                ? t(plural(photos.count, 'proof.photos'), { n: photos.count, kb: kb(photos.bytes) })
+                : t('proof.docs')
+              : t('proof.leak')}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {r.results.map((x) => (
@@ -56,17 +58,17 @@ export function ProofCard({ docs, photos, onOpen }: { docs: Partial<Record<DocKi
                     <CheckIcon />
                   </span>
                 )}
-                {x.label} <b className="font-mono text-white">{x.found}</b>
+                {NET_LABEL[x.label] ? t(NET_LABEL[x.label]) : x.label} <b className="font-mono text-white">{x.found}</b>
               </span>
             ))}
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-zinc-400">
             <span>
-              Largest request: <b className="text-zinc-200">{kb(r.largest)}</b>
-              {photos.count > 0 && noPhoto && ' · too small to carry a photo'}
+              {t('proof.largest')} <b className="text-zinc-200">{kb(r.largest)}</b>
+              {photos.count > 0 && noPhoto && t('proof.small')}
             </span>
-            <button onClick={onOpen} className="no-print font-semibold text-emerald-400 underline-offset-4 hover:underline">
-              See every request →
+            <button onClick={onOpen} className="no-print -my-2 inline-flex min-h-10 items-center font-semibold text-emerald-400 underline-offset-4 hover:underline">
+              {t('proof.see')}
             </button>
           </div>
         </div>

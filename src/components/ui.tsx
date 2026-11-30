@@ -1,4 +1,8 @@
+import { useT } from '../lib/i18n'
 import {
+  RotateCcw as LRotateCcw,
+  Square as LSquare,
+  Volume2 as LVolume2,
   Braces as LBraces,
   Cpu as LCpu,
   Database as LDatabase,
@@ -56,10 +60,11 @@ export const SOURCE_STYLE: Record<Source, { label: string; cls: string; icon: Re
 
 export function SourceBadge({ source, ms }: { source: Source; ms?: number }) {
   const s = SOURCE_STYLE[source]
+  const { t } = useT()
   return (
     <span className={cx('inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset', s.cls)}>
       <span className="size-3.5">{s.icon}</span>
-      {s.label}
+      {t(`src.${source}`)}
       {ms ? <span className="opacity-60">· {(ms / 1000).toFixed(1)}s</span> : null}
     </span>
   )
@@ -233,6 +238,18 @@ export function DatabaseIcon() {
 }
 export function GlobeIcon() {
   return <LGlobe {...I} />
+}
+export function ArrowUpRightIcon() {
+  return <LArrowUpRight {...I} />
+}
+export function ResetIcon() {
+  return <LRotateCcw {...I} />
+}
+export function SpeakerIcon() {
+  return <LVolume2 {...I} />
+}
+export function StopIcon() {
+  return <LSquare {...I} />
 }
 export function CpuIcon() {
   return <LCpu {...I} />

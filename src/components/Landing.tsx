@@ -198,7 +198,9 @@ function SeeItWork() {
           </ul>
         </div>
         <Reveal delay={120}>
-          <HeroDemo />
+          <div className="mock-ui">
+            <HeroDemo />
+          </div>
         </Reveal>
       </div>
     </section>
@@ -827,7 +829,7 @@ function Devices() {
             points={[
               "Gemini Nano reads all four photos on the laptop (~2 s each)",
               "Checks, score and English plan work offline",
-              "Built for help desks and e-Sevai centres that file for workers",
+              "Help desks: one click clears everything before the next worker",
             ]}
           />
         </Reveal>

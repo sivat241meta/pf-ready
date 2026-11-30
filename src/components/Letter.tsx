@@ -3,6 +3,7 @@ import { draftLetter, type Models } from '../lib/ai'
 import { fillLetter, letterValues, partsToText, tidyLetter, type Part } from '../lib/letter'
 import { logStep } from '../lib/receipt'
 import type { DocEntry, DocKind, IssueCode } from '../lib/types'
+import { useT } from '../lib/i18n'
 import { Button, Card, CloudIcon, LockIcon, PrintIcon, SourceBadge, cx } from './ui'
 
 /**
@@ -14,6 +15,7 @@ export function Letter({ codes, docs, models }: { codes: IssueCode[]; docs: Part
   const [subject, setSubject] = useState('')
   const [parts, setParts] = useState<Part[]>([])
   const [copied, setCopied] = useState(false)
+  const { t, lang } = useT()
 
   if (codes.length === 0) return null
 
@@ -46,9 +48,14 @@ export function Letter({ codes, docs, models }: { codes: IssueCode[]; docs: Part
     <Card className="rise overflow-hidden">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 px-5 py-4 md:px-6">
         <div className="max-w-2xl">
-          <h3 className="display text-lg text-zinc-900">Request to your employer</h3>
+          <h3 className="display text-lg text-zinc-900">{t('l.title')}</h3>
           <p className="mt-0.5 text-[13px] leading-relaxed text-zinc-600">
-            Most fixes need HR to approve them. <b className="text-zinc-900">Gemini in the cloud writes the words</b> from the issue codes only, with blanks for your details. <b className="text-zinc-900">This device fills the blanks</b>, so your name, UAN and dates never leave it.
+            {t('l.d1')}
+            <b className="text-zinc-900">{t('l.d2')}</b>
+            {t('l.d3')}
+            <b className="text-zinc-900">{t('l.d4')}</b>
+            {t('l.d5')}
+            {lang !== 'en' && <span className="mt-1 block text-[12px] text-zinc-500">{t('l.english')}</span>}
           </p>
         </div>
         <div className="flex items-center gap-1.5">
@@ -56,14 +63,14 @@ export function Letter({ codes, docs, models }: { codes: IssueCode[]; docs: Part
             <span className="size-3">
               <CloudIcon />
             </span>
-            Cloud writes
+            {t('l.cloud')}
           </span>
           <span className="text-zinc-300">→</span>
           <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
             <span className="size-3">
               <LockIcon />
             </span>
-            Device fills
+            {t('l.device')}
           </span>
         </div>
       </div>
@@ -71,14 +78,14 @@ export function Letter({ codes, docs, models }: { codes: IssueCode[]; docs: Part
       <div className="px-5 py-5 md:px-6">
         {state === 'idle' && (
           <Button onClick={write} arrow className="px-5 py-2.5">
-            Write my request
+            {t('l.write')}
           </Button>
         )}
         {state === 'writing' && (
           <div className="space-y-2" aria-label="Writing the request">
             <div className="flex items-center gap-2 text-sm font-semibold text-blue-700">
               <span className="size-4 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" />
-              Gemini in the cloud is writing it from the issue codes…
+              {t('l.writing')}
             </div>
             <div className="h-3 w-11/12 animate-pulse rounded bg-zinc-100" />
             <div className="h-3 w-3/4 animate-pulse rounded bg-zinc-100" />
@@ -87,15 +94,15 @@ export function Letter({ codes, docs, models }: { codes: IssueCode[]; docs: Part
         )}
         {state === 'failed' && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200">
-            Writing the request needs the internet. Your check and fix plan still work offline.
+            {t('l.failed')}
             <Button variant="outline" onClick={write}>
-              Try again
+              {t('l.retry')}
             </Button>
           </div>
         )}
         {state === 'done' && (
           <div>
-            <div className="rounded-xl bg-[#fffdf8] p-5 shadow-inner ring-1 ring-zinc-200 md:p-7">
+            <div lang="en" className="rounded-xl bg-[#fffdf8] p-5 font-sans shadow-inner ring-1 ring-zinc-200 md:p-7">
               <div className="text-[13px] text-zinc-500">
                 Subject: <span className="font-semibold text-zinc-900">{subject}</span>
               </div>
@@ -106,7 +113,7 @@ export function Letter({ codes, docs, models }: { codes: IssueCode[]; docs: Part
                   ) : (
                     <mark
                       key={i}
-                      title={p.known ? 'Filled in on this device' : 'Not found in your documents: type it in'}
+                      title={p.known ? t('l.markOk') : t('l.markMissing')}
                       className={cx('rounded px-1 font-sans text-[14px] font-semibold', p.known ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')}
                     >
                       {p.value}
@@ -122,18 +129,18 @@ export function Letter({ codes, docs, models }: { codes: IssueCode[]; docs: Part
                   <span className="size-3.5">
                     <LockIcon />
                   </span>
-                  {filledCount} details filled on this device
+                  {t('l.filled', { n: filledCount })}
                 </span>
               </div>
               <div className="no-print flex gap-2">
                 <Button variant="outline" onClick={copy}>
-                  {copied ? 'Copied ✓' : 'Copy'}
+                  {copied ? t('l.copied') : t('l.copy')}
                 </Button>
                 <Button variant="outline" onClick={() => print()}>
                   <span className="size-4">
                     <PrintIcon />
                   </span>
-                  Save as PDF
+                  {t('a.pdf')}
                 </Button>
               </div>
             </div>
