@@ -44,7 +44,7 @@ export function FixPlan({
               aria-selected={lang === l}
               onClick={() => onLang(l)}
               className={cx(
-                'rounded-full px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset transition',
+                'rounded-lg px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset transition',
                 lang === l ? 'bg-emerald-600 text-white ring-emerald-600 shadow-sm' : 'bg-white text-zinc-600 ring-zinc-200 hover:ring-emerald-300 hover:text-zinc-900',
                 l !== 'en' && `lang-${l} leading-tight`,
               )}

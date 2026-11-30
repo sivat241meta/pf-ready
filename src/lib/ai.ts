@@ -10,6 +10,7 @@ import {
 import type { DocFields, DocKind, Gender, IssueCode, Source } from './types'
 import { FIX_EN, LANG_NAME, type FixStep, type Lang } from './fixplan'
 import { RULE_TEXT } from './rules'
+import { buildLetterPrompt } from './letter'
 import { assertNoPII } from './pii'
 import { isValidAadhaar, toIsoDate } from './validators'
 import { logStep } from './receipt'
@@ -113,6 +114,8 @@ export interface Models {
   extract: Record<DocKind, GenerativeModel>
   summary: GenerativeModel
   translate: GenerativeModel
+  /** Cloud writes the request to the employer with placeholders; the device fills them. */
+  letter: GenerativeModel
 }
 
 export function createModels(ai: AI, cloudModel: string = CLOUD_MODEL): Models {
@@ -159,7 +162,18 @@ export function createModels(ai: AI, cloudModel: string = CLOUD_MODEL): Models {
       },
     },
   })
-  return { extract, summary, translate }
+  // Request to the employer: cloud-only (it is a writing task), from issue codes only.
+  const letter = getGenerativeModel(ai, {
+    mode: InferenceMode.ONLY_IN_CLOUD,
+    inCloudParams: {
+      model: cloudModel,
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: Schema.object({ properties: { subject: Schema.string(), body: Schema.string() } }),
+      },
+    },
+  })
+  return { extract, summary, translate, letter }
 }
 
 function stripFences(s: string): string {
@@ -363,5 +377,26 @@ export async function nanoStatus(): Promise<NanoStatus> {
     return (a as NanoStatus) ?? 'unavailable'
   } catch {
     return 'unavailable'
+  }
+}
+
+/** Cloud writes the request with placeholders. The prompt carries issue codes and our own text only. */
+export async function draftLetter(models: Models | null, codes: IssueCode[]): Promise<{ subject: string; body: string; source: Source; ms: number } | null> {
+  if (!models || !navigator.onLine || codes.length === 0) return null
+  const prompt = buildLetterPrompt(codes)
+  assertNoPII(prompt)
+  const t0 = performance.now()
+  try {
+    const res = await models.letter.generateContent(prompt)
+    const ms = Math.round(performance.now() - t0)
+    const parsed = JSON.parse(stripFences(res.response.text())) as { subject?: string; body?: string }
+    const source = toSource(res.response.inferenceSource, 'in_cloud')
+    logStep({ step: 'Write request to employer', source, ms, sentToCloud: 0, payload: codes.join(',') })
+    if (!parsed.body) throw new Error('empty letter')
+    return { subject: parsed.subject ?? 'Request to correct my EPFO records', body: parsed.body, source, ms }
+  } catch (e) {
+    console.warn('[pf-ready] letter failed', e)
+    logStep({ step: 'Write request to employer', source: 'code', ms: 0, sentToCloud: 0, note: 'Cloud unavailable' })
+    return null
   }
 }

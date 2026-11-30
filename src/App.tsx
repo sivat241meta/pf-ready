@@ -5,7 +5,7 @@ import { FIX_EN, type FixStep, type Lang } from './lib/fixplan'
 import { toJpeg } from './lib/image'
 import { counts, getSteps, logStep, resetReceipt } from './lib/receipt'
 import { cloudPayload, evaluate } from './lib/rules'
-import { PERSONAS, specimenUrl, type Persona } from './lib/samples'
+import { PERSONAS, personUrl, specimenUrl, type Persona } from './lib/samples'
 import { markNet } from './lib/netwatch'
 import type { Answer, Answers, CheckResult, DocEntry, DocFields, DocKind, Source } from './lib/types'
 import { DocCard } from './components/DocCard'
@@ -14,6 +14,7 @@ import { Landing } from './components/Landing'
 import { MatchGrid, Verdict } from './components/Results'
 import { ReceiptButton, ReceiptDrawer } from './components/Receipt'
 import { NetSection, ProofCard } from './components/Proof'
+import { Letter } from './components/Letter'
 import { BackToTop, ScrollProgress } from './components/motion'
 import { BankIcon, Button, Card, CardIcon, CheckIcon, IdIcon, UserIcon, LaptopIcon, LockIcon, Logo, PhoneIcon, PrintIcon, ShareIcon, cx } from './components/ui'
 
@@ -249,10 +250,15 @@ export default function App() {
             </div>
 
             <Card className="rise mt-5 p-5 md:p-6">
-              <h3 className="display text-lg text-zinc-900">Two quick questions</h3>
-              <div className="mt-4 grid gap-5 md:grid-cols-3">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <h3 className="display text-lg text-zinc-900">Two quick questions</h3>
+                <span className="text-[11px] text-zinc-500">These come from your employer's records, not your documents.</span>
+              </div>
+              <div className="mt-4 grid gap-3 md:grid-cols-3">
                 <Segment
                   label="What are you claiming?"
+                  hint="Final settlement needs an exit date."
+                  icon={<CardIcon />}
                   value={answers.claimType}
                   options={[
                     ['final', 'Final settlement'],
@@ -262,6 +268,8 @@ export default function App() {
                 />
                 <Segment
                   label="Has your employer marked your exit date?"
+                  hint="Shown under Service History on the member portal."
+                  icon={<UserIcon />}
                   value={answers.exitMarked}
                   disabled={answers.claimType !== 'final'}
                   options={[
@@ -273,6 +281,8 @@ export default function App() {
                 />
                 <Segment
                   label="Is bank KYC shown as approved?"
+                  hint="Shown under Manage → KYC on the member portal."
+                  icon={<BankIcon />}
                   value={answers.bankKycApproved}
                   options={[
                     ['yes', 'Yes'],
@@ -310,6 +320,7 @@ export default function App() {
             {plan.steps.length > 0 && (
               <FixPlan findings={result.findings} steps={plan.steps} lang={lang} langSource={plan.source} loading={plan.loading} offlineNote={plan.offline} onLang={changeLang} />
             )}
+            <Letter key={result.findings.map((f) => f.code).join(',') + started.current} codes={cloudPayload(result)} docs={docs} models={models} />
             <MatchGrid result={result} />
             <div className="no-print flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <Button variant="ghost" onClick={() => setStage('docs')}>
@@ -503,18 +514,25 @@ function Steps({ current }: { current: 1 | 2 }) {
   )
 }
 
-function Segment({ label, value, options, onChange, disabled }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void; disabled?: boolean }) {
+function Segment({ label, value, options, onChange, disabled, icon, hint }: { label: string; value: string; options: [string, string][]; onChange: (v: string) => void; disabled?: boolean; icon?: React.ReactNode; hint?: string }) {
   return (
-    <fieldset disabled={disabled} className={cx('min-w-0', disabled && 'opacity-40')}>
-      <legend className="text-sm font-semibold text-zinc-700">{label}</legend>
-      <div className="mt-2 grid auto-cols-fr grid-flow-col rounded-xl bg-zinc-100 p-1">
+    <fieldset disabled={disabled} className={cx('min-w-0 rounded-xl bg-zinc-50/80 p-3.5 ring-1 ring-zinc-200', disabled && 'opacity-40')}>
+      <legend className="sr-only">{label}</legend>
+      <div className="flex items-start gap-2.5">
+        {icon && <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 text-emerald-700 ring-1 ring-zinc-200">{icon}</span>}
+        <div>
+          <div className="text-sm font-semibold text-zinc-800">{label}</div>
+          {hint && <div className="text-[11px] leading-snug text-zinc-500">{hint}</div>}
+        </div>
+      </div>
+      <div className="mt-3 grid auto-cols-fr grid-flow-col rounded-lg bg-white p-1 ring-1 ring-zinc-200">
         {options.map(([v, t]) => (
           <button
             key={v}
             type="button"
             onClick={() => onChange(v)}
             aria-pressed={value === v}
-            className={cx('rounded-lg px-2 py-2 text-sm font-semibold transition', value === v ? 'bg-white text-emerald-700 shadow-sm' : 'text-zinc-500 hover:text-zinc-800')}
+            className={cx('rounded-md px-2 py-2 text-sm font-semibold transition', value === v ? 'bg-emerald-600 text-white shadow-sm' : 'text-zinc-500 hover:bg-zinc-50 hover:text-zinc-800')}
           >
             {t}
           </button>
@@ -524,20 +542,44 @@ function Segment({ label, value, options, onChange, disabled }: { label: string;
   )
 }
 
+const SAMPLE_TAG: Record<Persona['id'], [string, string]> = {
+  A: ['All match', 'bg-emerald-50 text-emerald-700 ring-emerald-200'],
+  D: ['All match', 'bg-emerald-50 text-emerald-700 ring-emerald-200'],
+  B: ['1 problem', 'bg-rose-50 text-rose-700 ring-rose-200'],
+  C: ['3 problems', 'bg-amber-50 text-amber-800 ring-amber-200'],
+  E: ['3 problems', 'bg-rose-50 text-rose-700 ring-rose-200'],
+}
+
+/** Sample workers as photo cards: who they are and whether their records match. */
 function SampleBar({ onPersona }: { onPersona: (p: Persona) => void }) {
+  const order = (['A', 'D', 'B', 'C', 'E'] as const).map((id) => PERSONAS.find((p) => p.id === id)!)
   return (
-    <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-      <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-zinc-400">Try a sample</span>
-      {PERSONAS.map((p) => (
-        <button
-          key={p.id}
-          onClick={() => onPersona(p)}
-          title={p.story}
-          className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-emerald-50 hover:text-emerald-800 hover:ring-emerald-200"
-        >
-          {p.label}
-        </button>
-      ))}
+    <div className="mt-5">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">Or try a sample worker</span>
+        <span className="hidden text-[11px] text-zinc-400 sm:block">Fictional people · SPECIMEN documents</span>
+      </div>
+      <div className="mt-2 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-5">
+        {order.map((p) => {
+          const [name, short] = p.label.split(' — ')
+          const [tag, tone] = SAMPLE_TAG[p.id]
+          return (
+            <button
+              key={p.id}
+              onClick={() => onPersona(p)}
+              title={p.story}
+              className="group flex min-w-[210px] shrink-0 items-center gap-2.5 rounded-xl bg-white p-2.5 text-left ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-emerald-300 lg:min-w-0"
+            >
+              <img src={personUrl(p.id)} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
+              <span className="min-w-0">
+                <span className="block text-[13px] font-bold text-zinc-900">{name}</span>
+                <span className="block truncate text-[11px] text-zinc-500">{short}</span>
+                <span className={cx('mt-1 inline-block rounded px-1.5 py-px text-[10px] font-bold ring-1 ring-inset', tone)}>{tag}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

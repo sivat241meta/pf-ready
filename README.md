@@ -20,6 +20,7 @@ PF Ready finds those mismatches in about 30 seconds, **before** you file. It doe
 | Compare every field across documents | **Plain TypeScript rules** (`src/lib/rules.ts`) | A claim decision must be exact and explainable. Verhoeff checksum, PAN and IFSC formats, name and date matching: the AI never decides. |
 | Write a short summary of what to do first | **Gemini, on device first** (`PREFER_ON_DEVICE`), cloud if needed | Works offline. Input is only issue codes such as `DOB_DAY_MONTH_SWAP`. |
 | Write the fix plan in **Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi or Bengali** | **Gemini in the cloud** (`ONLY_IN_CLOUD`, JSON schema) | Gemini Nano on the web has no Indian languages. The cloud gets **only issue codes plus our own English template text**, never a name, number or date. |
+| Write the **request to the employer** ("please correct my EPFO record") | **Gemini in the cloud** writes it (`ONLY_IN_CLOUD`), then **this device fills it** | Cloud writes, device fills: the prompt carries only issue codes and asks for placeholders such as `{{FULL_NAME}}` and `{{UAN}}`. The app fills them on the device (`src/lib/letter.ts`), so the cloud never sees the values. |
 
 Every step is logged in a **privacy receipt** in the app:
 - where each step ran (on device, code or cloud) and how long it took

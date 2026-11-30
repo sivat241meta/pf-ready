@@ -99,7 +99,7 @@ export function DocCard({
   }
 
   return (
-    <Card id={`doc-${kind}`} className="rise flex scroll-mt-24 flex-col overflow-hidden">
+    <Card id={`doc-${kind}`} className={cx('rise flex scroll-mt-24 flex-col overflow-hidden transition-shadow', entry?.source === 'on_device' && 'ring-2 ring-emerald-500/40')}>
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-4 sm:px-5 sm:pt-5">
         <div className="flex min-w-0 items-start gap-3">
           <span className={cx('flex size-9 shrink-0 items-center justify-center rounded-lg p-[7px] text-white', look.tone)}>{look.icon}</span>
@@ -131,7 +131,7 @@ export function DocCard({
           }}
           className={cx(
             'relative flex w-full items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition',
-            'h-32',
+            'h-44',
             drag ? 'border-emerald-500 bg-emerald-50' : preview ? 'border-zinc-200 bg-zinc-100' : 'border-zinc-200 bg-zinc-50 hover:border-emerald-300 hover:bg-emerald-50/40',
             busy && 'scan-sweep',
           )}
@@ -161,6 +161,9 @@ export function DocCard({
             )
           )}
           {busy && <ReadingSteps />}
+          {preview && !busy && (
+            <span className="absolute bottom-2 right-2 rounded-md bg-white/95 px-2 py-1 text-[11px] font-semibold text-zinc-700 shadow ring-1 ring-zinc-200">Replace photo</span>
+          )}
         </button>
         <input
           ref={input}

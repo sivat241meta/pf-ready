@@ -593,6 +593,13 @@ function WhereItRuns() {
       offline: false,
       data: "Issue codes + our English template. A guard blocks any name, number or date.",
     },
+    {
+      step: "Request letter to your employer",
+      where: "cloud",
+      mode: "ONLY_IN_CLOUD, then filled on device",
+      offline: false,
+      data: "Cloud writes it from issue codes with blanks; this device fills in your name, UAN and dates.",
+    },
   ];
   const WHERE = {
     device: [

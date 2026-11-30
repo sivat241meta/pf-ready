@@ -114,15 +114,15 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        'group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none',
-        arrow && 'pr-1.5',
+        'group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-lg px-5 py-2.5 text-sm font-semibold transition duration-200 active:scale-[.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none',
+        arrow && 'pr-1.5 py-1.5',
         v,
         className,
       )}
     >
       {children}
       {arrow && (
-        <span className={cx('ml-1 flex size-8 shrink-0 items-center justify-center rounded-full shadow-sm transition-transform duration-300 group-hover:rotate-45', badge, variant === 'dark' && 'text-zinc-900')}>
+        <span className={cx('ml-1 flex size-8 shrink-0 items-center justify-center rounded-md shadow-sm transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5', badge, variant === 'dark' && 'text-zinc-900')}>
           <LArrowUpRight className="size-4" strokeWidth={2.6} aria-hidden />
         </span>
       )}
@@ -133,7 +133,7 @@ export function Button({
 /** Round "play" mark used inside dark buttons. */
 export function PlayDot() {
   return (
-    <span className="flex size-6 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/25 transition group-hover:bg-white/25">
+    <span className="flex size-6 items-center justify-center rounded-md bg-white/15 ring-1 ring-white/25 transition group-hover:bg-white/25">
       <svg viewBox="0 0 24 24" className="ml-0.5 size-3 fill-white" aria-hidden>
         <path d="M7 4v16l13-8z" />
       </svg>
