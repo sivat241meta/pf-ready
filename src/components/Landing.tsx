@@ -151,12 +151,6 @@ function Hero({
               seconds →
             </span>
           </button>
-          <div className="mt-5 flex flex-wrap items-center gap-2 text-sm text-zinc-500">
-            <span>Free · no sign-up · works on</span>
-            <PlatformChip icon={<LaptopIcon />} label="Laptop · Chrome" />
-            <PlatformChip icon={<AndroidIcon />} label="Android" tone="text-[#3ddc84]" />
-            <PlatformChip icon={<PhoneIcon />} label="iPhone" tone="text-zinc-900" />
-          </div>
         </div>
         <div className="rise-2 min-w-0">
           <HeroFlow />
@@ -199,15 +193,6 @@ function SeeItWork() {
         </Reveal>
       </div>
     </section>
-  );
-}
-
-function PlatformChip({ icon, label, tone = "text-emerald-700" }: { icon: ReactNode; label: string; tone?: string }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1.5 text-[13px] font-semibold text-zinc-800 shadow-[0_1px_0_rgba(24,24,27,.04)] ring-1 ring-zinc-200">
-      <span className={cx("size-4", tone)}>{icon}</span>
-      {label}
-    </span>
   );
 }
 
