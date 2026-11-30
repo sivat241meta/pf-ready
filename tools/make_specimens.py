@@ -117,10 +117,20 @@ STAMP = f'<div style="position:absolute;right:22px;top:18px;font:700 13px/1 {FON
 WATERMARK = f'<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 92px {FONT};color:rgba(185,28,28,.07);transform:rotate(-16deg);pointer-events:none;z-index:4;letter-spacing:6px">SPECIMEN</div>'
 
 
-def page(body: str, w: int, h: int, bg: str = "radial-gradient(circle at 30% 20%,#f4f1ea,#d9d4c7)") -> str:
+TABLE = ROOT / "tools" / "assets" / "table.jpg"
+
+
+def page(body: str, w: int, h: int, bg: str = "radial-gradient(circle at 30% 20%,#f4f1ea,#d9d4c7)", photo: bool = False, tilt: float = -2.0) -> str:
+    """photo=True: the card lies on a wooden table, slightly tilted, lit like a phone photo."""
+    if photo:
+        import base64
+        table = "data:image/jpeg;base64," + base64.b64encode(TABLE.read_bytes()).decode()
+        bg = f"url({table}) center/cover"
+        body = f"""<div style="transform:perspective(1700px) rotateX(9deg) rotateZ({tilt}deg) scale(.9);filter:drop-shadow(0 26px 26px rgba(30,18,8,.45)) drop-shadow(0 4px 6px rgba(30,18,8,.35))">{body}</div>
+<div style="position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 28% 18%,rgba(255,248,235,.32),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(40,25,10,.28),transparent 60%)"></div>"""
     return f"""<html><head><meta charset="utf-8"><style>
 *{{box-sizing:border-box;margin:0;padding:0}}
-body{{width:{w}px;height:{h}px;display:flex;align-items:center;justify-content:center;background:{bg};font-family:{FONT};color:#111827}}
+body{{width:{w}px;height:{h}px;display:flex;align-items:center;justify-content:center;background:{bg};font-family:{FONT};color:#111827;overflow:hidden}}
 .lab{{font:600 12px/1 {FONT};letter-spacing:.08em;text-transform:uppercase;color:#4b5563}}
 .val{{font:700 24px/1.15 {FONT};color:#0b1220;margin-top:5px;letter-spacing:.2px}}
 </style></head><body>{body}</body></html>"""
@@ -165,7 +175,7 @@ def national_id(p, face):
   </div>
   {STAMP}{WATERMARK}
   <div style="position:relative;display:flex;gap:40px;padding:34px 40px 0">
-    <div style="width:200px;height:240px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(0,0,0,.18);flex-shrink:0"><img src="{data_uri_svg(face)}" style="width:100%;height:100%"></div>
+    <div style="width:200px;height:240px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(0,0,0,.18);flex-shrink:0"><img src="{face}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"></div>
     <div style="flex:1;padding-top:6px">
       {field("Name", a["name"])}
       {field("Date of Birth", dmy(a["dob"]))}
@@ -178,7 +188,7 @@ def national_id(p, face):
     <span style="font:800 40px {FONT};letter-spacing:2px;word-spacing:14px;color:#0b1220">{html.escape(a["idNumber"])}</span>
   </div>
 </div>"""
-    return page(body, 1000, 640)
+    return page(body, 1000, 640, photo=True, tilt=-2.2)
 
 
 def tax_id(p, face):
@@ -199,13 +209,13 @@ def tax_id(p, face):
       {field("Date of Birth", dmy(n["dob"]))}
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
-      <div style="width:180px;height:216px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(0,0,0,.18)"><img src="{data_uri_svg(face)}" style="width:100%;height:100%"></div>
+      <div style="width:180px;height:216px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 4px #fff,0 6px 16px rgba(0,0,0,.18)"><img src="{face}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"></div>
       <svg width="170" height="44" viewBox="0 0 170 44"><path d="M6 30 C20 8 30 40 44 22 C54 10 58 34 70 26 C82 18 86 30 98 22 C110 14 118 36 132 20 C142 10 150 28 164 18" fill="none" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/></svg>
       <div class="lab" style="font-size:10px;margin-top:-10px">Signature</div>
     </div>
   </div>
 </div>"""
-    return page(body, 1000, 640)
+    return page(body, 1000, 640, photo=True, tilt=1.8)
 
 
 def passbook(p, face):
@@ -232,11 +242,11 @@ def passbook(p, face):
       {field("IFSC", b["ifsc"])}
       {field("Branch", "Demo Branch, Chennai")}
     </div>
-    <div style="width:150px;height:180px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.16);margin-top:6px"><img src="{data_uri_svg(face)}" style="width:100%;height:100%"></div>
+    <div style="width:150px;height:180px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 3px #fff,0 4px 12px rgba(0,0,0,.16);margin-top:6px"><img src="{face}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"></div>
   </div>
   {seal}
 </div>"""
-    return page(body, 1000, 660)
+    return page(body, 1000, 660, photo=True, tilt=-1.4)
 
 
 def member_portal(p, face):
@@ -271,7 +281,7 @@ def member_portal(p, face):
     <div style="position:relative;flex:1;padding:16px 20px;background:#f9fafb">
       {STAMP}{WATERMARK}
       <div style="display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px 18px">
-        <div style="width:64px;height:64px;border-radius:50%;overflow:hidden"><img src="{data_uri_svg(face)}" style="width:100%;height:120%;object-fit:cover"></div>
+        <div style="width:64px;height:64px;border-radius:50%;overflow:hidden"><img src="{face}" style="width:100%;height:100%;object-fit:cover;object-position:center 15%"></div>
         <div><div style="font:800 22px {FONT}">Member Profile</div><div style="font:500 14px {FONT};color:#6b7280;margin-top:3px">Basic details and KYC as recorded by your employer</div></div>
       </div>
       <table style="border-collapse:collapse;width:100%;margin-top:16px;background:#fff;border:1px solid #e5e7eb;border-radius:12px">{trs}</table>
@@ -283,8 +293,11 @@ def member_portal(p, face):
 
 if __name__ == "__main__":
     for p in PERSONAS:
-        face = portrait(LOOKS[p["id"]])
-        (PEOPLE / f"{p['id']}.svg").write_text(face)
+        svg = portrait(LOOKS[p["id"]])
+        (PEOPLE / f"{p['id']}.svg").write_text(svg)
+        photo = PEOPLE / f"{p['id']}.jpg"
+        import base64
+        face = ("data:image/jpeg;base64," + base64.b64encode(photo.read_bytes()).decode()) if photo.exists() else data_uri_svg(svg)
         render(f"{p['id']}-aadhaar", national_id(p, face), 1000, 640)
         render(f"{p['id']}-pan", tax_id(p, face), 1000, 640)
         render(f"{p['id']}-bank", passbook(p, face), 1000, 660)
