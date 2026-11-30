@@ -1,8 +1,10 @@
 # PF Ready: check your PF claim before EPFO rejects it
 
-**Live app:** https://pf-ready.web.app · **Built for:** #BuildHybridAI 2026 (Web / Chrome) · **Licence:** Apache-2.0
+**Live app:** https://pf-ready.web.app · **Demo video (2:22):** https://youtu.be/MMoG0QdCvs0 · **Built for:** #BuildHybridAI 2026 (Web / Chrome) · **Licence:** Apache-2.0
 
-About **1 in 5 provident fund claims in India are still rejected** ([Business Today, Jul 2026](https://www.businesstoday.in/personal-finance/news/story/epfos-instant-pf-withdrawal-promise-has-a-catch-one-in-five-claims-still-gets-rejected-541466-2026-07-07)). Most rejections are tiny mismatches between your Aadhaar, PAN, bank and EPFO records, such as:
+[![PF Ready demo video](https://img.youtube.com/vi/MMoG0QdCvs0/maxresdefault.jpg)](https://youtu.be/MMoG0QdCvs0)
+
+About **1 in 5 provident fund claims in India are still rejected**: about 1.74 crore of 7.96 crore claims in 2024-25 ([Business Today, Jul 2026](https://www.businesstoday.in/personal-finance/news/story/epfos-instant-pf-withdrawal-promise-has-a-catch-one-in-five-claims-still-gets-rejected-541466-2026-07-07)). Most rejections are tiny mismatches between your Aadhaar, PAN, bank and EPFO records, such as:
 
 - a date with the day and month swapped
 - an initial written differently
@@ -10,7 +12,7 @@ About **1 in 5 provident fund claims in India are still rejected** ([Business To
 
 EPFO tells you only *after* the claim fails, and fixing it then takes weeks.
 
-PF Ready finds those mismatches in about 30 seconds, **before** you file. It does this without your documents ever leaving your laptop.
+PF Ready finds those mismatches in about 30 seconds, **before** you file. It does this without your documents ever leaving your device: Gemini Nano reads them on a laptop, a text scanner on a phone.
 
 ## At a glance, for the judges
 | Criterion | Evidence in PF Ready |
