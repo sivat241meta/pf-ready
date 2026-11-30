@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { personUrl } from '../lib/samples'
 import { CheckIcon, CloudIcon, CrossIcon, GearIcon, LangIcon, LockIcon, SparkIcon, WifiOffIcon, cx } from './ui'
 
 /**
@@ -8,7 +9,7 @@ import { CheckIcon, CloudIcon, CrossIcon, GearIcon, LangIcon, LockIcon, SparkIco
  */
 
 const SCENES = [
-  { ms: 5200, step: 'Read', caption: 'Gemini Nano reads the photo on your laptop', tone: 'text-emerald-700', icon: <SparkIcon /> },
+  { ms: 6400, step: 'Read', caption: 'Gemini Nano reads the photo on your laptop', tone: 'text-emerald-700', icon: <SparkIcon /> },
   { ms: 4200, step: 'All four', caption: 'All four documents. No upload, even offline', tone: 'text-emerald-700', icon: <WifiOffIcon /> },
   { ms: 5200, step: 'Compare', caption: 'Plain code finds the mismatch, not the AI', tone: 'text-zinc-800', icon: <GearIcon /> },
   { ms: 4600, step: 'Fix plan', caption: 'Fix plan in Tamil or Hindi from the cloud', tone: 'text-blue-700', icon: <LangIcon /> },
@@ -68,7 +69,7 @@ export function HeroDemo() {
 
         {/* stage */}
         <div className="relative h-[340px] overflow-hidden bg-white sm:h-[360px]">
-          <div key={scene} className="rise absolute inset-0 p-4 sm:p-5">
+          <div key={scene} className="scene-in absolute inset-0 p-4 sm:p-5">
             {scene === 0 && <SceneRead t={local} />}
             {scene === 1 && <SceneFour t={local} />}
             {scene === 2 && <SceneCompare t={local} />}
@@ -163,34 +164,58 @@ function Field({ label, value, t, start }: { label: string; value: string; t: nu
 // ------------------------------------------------------------------ scenes
 
 function SceneRead({ t }: { t: number }) {
-  const reading = t < 1900
+  const dropped = t >= 1100
+  const reading = dropped && t < 3000
+  const read = t >= 3000
+  // Cursor drags a photo file from the corner into the drop zone.
+  const drag = Math.min(1, t / 1000)
+  const ease = 1 - Math.pow(1 - drag, 3)
   return (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-md bg-emerald-500 p-1.5 text-white">
-            <SparkIcon />
-          </span>
-          <span className="display text-[15px] text-zinc-900">Aadhaar</span>
+          <img src={personUrl('B')} alt="" className="size-7 rounded-full object-cover ring-2 ring-white shadow" />
+          <span className="display text-[15px] text-zinc-900">Arun · Aadhaar</span>
         </div>
-        <Badge show={!reading}>
+        <Badge show={read}>
           <span className="size-3">
             <LockIcon />
           </span>
           On this device · 2.1 s
         </Badge>
       </div>
-      <div className={cx('relative mt-3 flex h-[132px] items-center justify-center overflow-hidden rounded-lg border border-zinc-200 bg-zinc-50', reading && 'scan-sweep')}>
-        <img src="/specimens/B-aadhaar.png" alt="Specimen ID card" className={cx('h-full object-contain transition-opacity', reading ? 'opacity-70' : 'opacity-100')} />
+      <div
+        className={cx(
+          'relative mt-3 flex h-[132px] items-center justify-center overflow-hidden rounded-lg border-2 border-dashed transition-colors duration-300',
+          dropped ? 'border-zinc-200 bg-zinc-50' : 'border-emerald-300 bg-emerald-50/60',
+          reading && 'scan-sweep',
+        )}
+      >
+        {dropped ? (
+          <img src="/specimens/B-aadhaar.jpg" alt="Specimen ID card" className={cx('pop h-full object-contain transition-opacity', reading ? 'opacity-75' : 'opacity-100')} />
+        ) : (
+          <span className="text-[12px] font-semibold text-emerald-700">Drop a photo · read on this device</span>
+        )}
         {reading && <span className="absolute bottom-2 left-2 rounded-full bg-emerald-700/90 px-2 py-0.5 text-[10px] font-semibold text-white">Reading on this device…</span>}
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="col-span-2">
-          <Field label="Name" value="Arun Prakash" t={t} start={2000} />
+          <Field label="Name" value="Arun Prakash" t={t} start={3100} />
         </div>
-        <Field label="Date of birth" value="12-03-1990" t={t} start={2500} />
-        <Field label="Aadhaar number" value="4918 3726 5040" t={t} start={2950} />
+        <Field label="Date of birth" value="12-03-1990" t={t} start={3650} />
+        <Field label="Aadhaar number" value="4918 3726 5040" t={t} start={4150} />
       </div>
+      {!dropped && (
+        <div
+          className="pointer-events-none absolute z-10"
+          style={{ left: `${88 - ease * 46}%`, top: `${92 - ease * 62}%`, transform: `rotate(${-8 + ease * 8}deg)` }}
+        >
+          <img src="/specimens/B-aadhaar.jpg" alt="" className="w-24 rounded-md shadow-xl ring-1 ring-zinc-900/10" />
+          <svg viewBox="0 0 24 24" className="absolute -bottom-3 -right-2 size-6 drop-shadow">
+            <path d="M5 3l14 7-6 2-2 6z" fill="#18181b" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+        </div>
+      )}
     </div>
   )
 }
@@ -218,7 +243,7 @@ function SceneFour({ t }: { t: number }) {
           const done = at(t, 450 + i * 550)
           return (
             <div key={img} className={cx('relative overflow-hidden rounded-lg border bg-zinc-50 transition-colors duration-300', done ? 'border-emerald-300' : 'border-zinc-200')}>
-              <img src={`/specimens/${img}.png`} alt="" className={cx('h-full w-full object-cover object-top transition-opacity', done ? 'opacity-100' : 'opacity-50')} />
+              <img src={`/specimens/${img}.jpg`} alt="" className={cx('h-full w-full object-cover object-top transition-opacity', done ? 'opacity-100' : 'opacity-50')} />
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-white via-white/95 to-white/0 px-2 pb-1.5 pt-4">
                 <span className="text-[11px] font-bold text-zinc-800">{label}</span>
                 <Badge show={done}>
