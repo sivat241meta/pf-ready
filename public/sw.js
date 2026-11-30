@@ -1,7 +1,7 @@
 // PF Ready service worker: lets the app open offline after the first visit.
 // Only the app's own files are cached. Photos and document fields are never cached
 // here (they live in page memory only), and Firebase / Gemini requests are not touched.
-const CACHE = 'pf-ready-v1'
+const CACHE = 'pf-ready-v2'
 const SHELL = ['/', '/index.html', '/favicon.svg', '/manifest.webmanifest', '/icon-192.png']
 
 self.addEventListener('install', (e) => {
@@ -36,23 +36,17 @@ self.addEventListener('fetch', (e) => {
     return
   }
 
-  // Hashed build files, sample specimens, icons and Google Fonts: cache first.
-  const cacheable =
-    (url.origin === location.origin && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/specimens/') || url.pathname.endsWith('.png') || url.pathname.endsWith('.svg'))) ||
-    url.hostname === 'fonts.googleapis.com' ||
-    url.hostname === 'fonts.gstatic.com'
-  if (!cacheable) return
-  e.respondWith(
-    caches.match(req).then(
-      (hit) =>
-        hit ||
-        fetch(req).then((res) => {
-          if (res.ok || res.type === 'opaque') {
-            const copy = res.clone()
-            caches.open(CACHE).then((c) => c.put(req, copy))
-          }
-          return res
-        }),
-    ),
-  )
+  // Hashed build files and Google Fonts never change: cache first.
+  const immutable = (url.origin === location.origin && url.pathname.startsWith('/assets/')) || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'
+  // Sample images, photos and icons can change between releases: network first, cached copy offline.
+  const images = url.origin === location.origin && (url.pathname.startsWith('/specimens/') || url.pathname.startsWith('/photos/') || url.pathname.startsWith('/people/') || url.pathname.endsWith('.png') || url.pathname.endsWith('.svg'))
+  if (!immutable && !images) return
+  const save = (res) => {
+    if (res.ok || res.type === 'opaque') {
+      const copy = res.clone()
+      caches.open(CACHE).then((c) => c.put(req, copy))
+    }
+    return res
+  }
+  e.respondWith(immutable ? caches.match(req).then((hit) => hit || fetch(req).then(save)) : fetch(req).then(save).catch(() => caches.match(req)))
 })
