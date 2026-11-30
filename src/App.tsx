@@ -6,12 +6,14 @@ import { toJpeg } from './lib/image'
 import { counts, getSteps, logStep, resetReceipt } from './lib/receipt'
 import { cloudPayload, evaluate } from './lib/rules'
 import { PERSONAS, specimenUrl, type Persona } from './lib/samples'
+import { markNet } from './lib/netwatch'
 import type { Answer, Answers, CheckResult, DocEntry, DocFields, DocKind, Source } from './lib/types'
 import { DocCard } from './components/DocCard'
 import { FixPlan } from './components/FixPlan'
 import { Landing } from './components/Landing'
 import { MatchGrid, Verdict } from './components/Results'
 import { ReceiptButton, ReceiptDrawer } from './components/Receipt'
+import { NetSection, ProofCard } from './components/Proof'
 import { ArrowRight, Button, Card, LaptopIcon, LockIcon, Logo, PhoneIcon, PrintIcon, ShareIcon, cx } from './components/ui'
 
 type Stage = 'start' | 'docs' | 'result'
@@ -32,6 +34,7 @@ export default function App() {
   const [online, setOnline] = useState(navigator.onLine)
   const [docs, setDocs] = useState<Partial<Record<DocKind, DocEntry>>>({})
   const [previews, setPreviews] = useState<Partial<Record<DocKind, string>>>({})
+  const [photoBytes, setPhotoBytes] = useState<Partial<Record<DocKind, number>>>({})
   const [busy, setBusy] = useState<Partial<Record<DocKind, boolean>>>({})
   const [answers, setAnswers] = useState<Answers>({ claimType: 'final', exitMarked: 'unknown', bankKycApproved: 'unknown' })
   const [result, setResult] = useState<CheckResult | null>(null)
@@ -70,6 +73,8 @@ export default function App() {
 
   async function begin() {
     resetReceipt()
+    markNet()
+    setPhotoBytes({})
     started.current = performance.now()
     setStage('docs')
     // Must follow a user gesture: may trigger the one-time Gemini Nano download, or load it into memory.
@@ -90,6 +95,7 @@ export default function App() {
       if (!blob.type.startsWith('image/')) throw new Error('not an image')
       const img = await toJpeg(blob)
       setPreviews((p) => ({ ...p, [kind]: img.previewUrl }))
+      setPhotoBytes((p) => ({ ...p, [kind]: Math.round(img.base64.length * 0.75) }))
       const r = await extractDoc(nanoRef.current === 'available' ? models : null, kind, img)
       setDocs((d) => ({ ...d, [kind]: { kind, fields: { ...d[kind]?.fields, ...r.fields }, source: r.source, ms: r.ms } }))
       return r
@@ -103,6 +109,8 @@ export default function App() {
 
   async function loadPersona(p: Persona) {
     resetReceipt()
+    markNet()
+    setPhotoBytes({})
     started.current = performance.now()
     setResult(null)
     setAnswers(p.answers)
@@ -283,6 +291,11 @@ export default function App() {
           <section className="space-y-5 pt-8 md:pt-10">
             <Steps current={2} />
             <Verdict result={result} summary={summary.text} summarySource={summary.source} />
+            <ProofCard
+              docs={docs}
+              photos={{ count: Object.keys(photoBytes).length, bytes: Object.values(photoBytes).reduce((a, b) => a + (b ?? 0), 0) }}
+              onOpen={() => setReceiptOpen(true)}
+            />
             {plan.steps.length > 0 && (
               <FixPlan findings={result.findings} steps={plan.steps} lang={lang} langSource={plan.source} loading={plan.loading} offlineNote={plan.offline} onLang={changeLang} />
             )}
@@ -333,7 +346,9 @@ export default function App() {
         </div>
       </footer>
 
-      <ReceiptDrawer open={receiptOpen} onClose={() => setReceiptOpen(false)} />
+      <ReceiptDrawer open={receiptOpen} onClose={() => setReceiptOpen(false)}>
+        <NetSection docs={docs} />
+      </ReceiptDrawer>
     </div>
   )
 }

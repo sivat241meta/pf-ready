@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { PERSONAS, type Persona } from '../lib/samples'
+import { HeroDemo } from './HeroDemo'
 import {
   ArrowRight,
   BankIcon,
   Button,
   CardIcon,
   CheckIcon,
-  CloudIcon,
   CrossIcon,
   GearIcon,
   IdIcon,
@@ -43,7 +43,7 @@ function Hero({ onBegin, onSample }: { onBegin: () => void; onSample: () => void
   return (
     <section className="relative pt-10 md:pt-16">
       <div className="dot-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
-      <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
         <div className="rise min-w-0">
           <span className="inline-flex items-center gap-2 rounded-full bg-saffron-soft px-3 py-1 text-xs font-bold text-amber-800 ring-1 ring-amber-200">
             <span className="size-1.5 rounded-full bg-saffron" /> About 1 in 5 PF claims are still rejected
@@ -89,7 +89,7 @@ function Hero({ onBegin, onSample }: { onBegin: () => void; onSample: () => void
             </span>
           </div>
         </div>
-        <HeroShot />
+        <HeroDemo />
       </div>
     </section>
   )
@@ -101,95 +101,6 @@ function DocChip({ icon, tone, label }: { icon: ReactNode; tone: string; label: 
       <span className={cx('flex size-5 items-center justify-center rounded-md p-[3px] text-white', tone)}>{icon}</span>
       {label}
     </span>
-  )
-}
-
-/** A product shot of the result screen, built from real components' look (no images). */
-function HeroShot() {
-  const rows: [string, string[]][] = [
-    ['Name', ['ok', 'ok', 'ok', 'ok']],
-    ['Date of birth', ['ok', 'ok', 'na', 'block']],
-    ['Bank account', ['na', 'na', 'ok', 'ok']],
-    ['Aadhaar', ['ok', 'na', 'na', 'ok']],
-  ]
-  return (
-    <div className="rise-2 relative mx-auto w-full max-w-[560px] lg:mx-0">
-      <div className="pointer-events-none absolute -inset-6 -z-10 rounded-[40px] bg-gradient-to-br from-emerald-100 via-teal-50 to-blue-100 opacity-80 blur-2xl" />
-      <div className="shot-frame overflow-hidden rounded-2xl bg-white ring-1 ring-zinc-900/10">
-        <div className="flex items-center gap-1.5 border-b border-zinc-100 bg-zinc-50 px-4 py-2.5">
-          <span className="size-2.5 rounded-full bg-rose-300" />
-          <span className="size-2.5 rounded-full bg-amber-300" />
-          <span className="size-2.5 rounded-full bg-emerald-300" />
-          <span className="ml-3 truncate rounded-md bg-white px-2 py-0.5 text-[11px] text-zinc-400 ring-1 ring-zinc-200">pf-ready.web.app</span>
-        </div>
-        <div className="flex items-center gap-4 px-5 pt-5">
-          <MiniRing score={67} />
-          <div className="min-w-0">
-            <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-rose-700">Not ready yet</span>
-            <div className="display mt-1.5 text-lg leading-snug text-zinc-900">1 issue would get this claim returned.</div>
-          </div>
-        </div>
-        <table className="mt-4 w-full text-[12px]">
-          <thead>
-            <tr className="text-left text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-              <th className="py-2 pl-5 font-semibold">Field</th>
-              <th className="font-semibold">Aadhaar</th>
-              <th className="font-semibold">PAN</th>
-              <th className="font-semibold">Bank</th>
-              <th className="pr-5 font-semibold text-emerald-700">EPFO</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([label, cells]) => (
-              <tr key={label} className={cx('border-t border-zinc-100', cells.includes('block') && 'bg-rose-50/50')}>
-                <td className="py-2.5 pl-5 font-semibold text-zinc-700">{label}</td>
-                {cells.map((c, i) => (
-                  <td key={i} className={cx(i === 3 && 'pr-5')}>
-                    <Dot s={c} />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <div className="m-4 rounded-xl bg-rose-50 p-3.5 ring-1 ring-rose-100">
-          <div className="text-[13px] font-bold text-rose-800">1 · Day and month are swapped</div>
-          <div className="mt-0.5 text-[12px] leading-relaxed text-rose-700">Aadhaar 12-03 · EPFO 03-12. Fix this first: Modify Basic Details, employer approves.</div>
-        </div>
-      </div>
-
-      {/* Floating proof cards */}
-      <div className="rise-3 absolute -top-7 left-6 hidden rounded-xl bg-white px-3 py-2.5 shadow-[0_12px_30px_-10px_rgba(24,24,27,.3)] ring-1 ring-zinc-200 sm:block lg:-left-8">
-        <div className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Aadhaar photo</div>
-        <div className="mt-1">
-          <SourceBadge source="on_device" ms={2100} />
-        </div>
-      </div>
-      <div className="rise-3 absolute -bottom-20 right-2 hidden max-w-[270px] rounded-xl bg-zinc-900 px-3.5 py-3 text-white shadow-xl sm:block lg:-right-8">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">
-          <span className="size-3">
-            <CloudIcon />
-          </span>
-          Exactly what the cloud saw
-        </div>
-        <code className="mt-1.5 block font-mono text-[11px] leading-relaxed text-emerald-300">{'{ "issues": ["DOB_DAY_MONTH_SWAP"] }'}</code>
-        <div className="mt-1.5 text-[11px] font-semibold text-emerald-400">Personal fields sent: 0</div>
-      </div>
-    </div>
-  )
-}
-
-function MiniRing({ score }: { score: number }) {
-  const r = 22
-  const c = 2 * Math.PI * r
-  return (
-    <div className="relative size-16 shrink-0">
-      <svg viewBox="0 0 56 56" className="size-full -rotate-90">
-        <circle cx="28" cy="28" r={r} fill="none" stroke="#f1f1f4" strokeWidth="6" />
-        <circle cx="28" cy="28" r={r} fill="none" stroke="#e11d48" strokeWidth="6" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - score / 100)} />
-      </svg>
-      <span className="display absolute inset-0 flex items-center justify-center text-lg text-zinc-900">{score}</span>
-    </div>
   )
 }
 

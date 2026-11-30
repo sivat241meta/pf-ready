@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react'
+import { useSyncExternalStore, type ReactNode } from 'react'
 import { counts, getSteps, subscribe } from '../lib/receipt'
 import { CloudIcon, GearIcon, LockIcon, PenIcon, cx } from './ui'
 
@@ -33,7 +33,7 @@ export function ReceiptButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-export function ReceiptDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ReceiptDrawer({ open, onClose, children }: { open: boolean; onClose: () => void; children?: ReactNode }) {
   const steps = useReceipt()
   const c = counts(steps)
   const payloads = steps.filter((s) => s.payload)
@@ -101,6 +101,7 @@ export function ReceiptDrawer({ open, onClose }: { open: boolean; onClose: () =>
           <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
             Before any cloud call, a guard scans the request for Aadhaar, PAN, phone, account, IFSC, dates and your own name words, and blocks it if it finds one.
           </p>
+          {children}
         </div>
       </aside>
     </div>
